@@ -2215,13 +2215,13 @@
       { name: 'Tokyo DisneySea', address: '1-13 Maihama, Urayasu, Chiba 279-8511, Japan', sub: '1-13 Maihama, Urayasu, Chiba', lat: 35.6267, lng: 139.8851, cat: 'spot', area: 'Toyosu & Maihama', whatToBuy: 'ตุ๊กตา Duffy & Friends, ที่คาดผม และถังป๊อปคอร์นลิมิเต็ด' },
       { name: 'Shinjuku Gyoen & Shinjuku Station', address: '3-38-1 Shinjuku, Shinjuku-ku, Tokyo 160-0022, Japan', sub: '3-38-1 Shinjuku, Shinjuku-ku, Tokyo', lat: 35.6896, lng: 139.7006, cat: 'spot', area: 'Shinjuku', whatToBuy: 'กล้อง/แกดเจ็ตที่ Yodobashi Shinjuku และขนมใต้ดินห้าง Isetan Shinjuku' },
       { name: 'Don Quijote Ikebukuro East Exit', address: '1-43-12 Minami-Ikebukuro, Toshima-ku, Tokyo 171-0022, Japan', sub: '1-43-12 Minami-Ikebukuro, Toshima-ku, Tokyo', lat: 35.7294, lng: 139.7135, cat: 'shop', area: 'Ikebukuro', whatToBuy: 'ขนม KitKat, คอลลาเจน/วิตามิน, แผ่นแปะแก้ปวดขา และของฝากปลอดภาษี 24 ชม.' },
-      { name: 'Sunshine City Lunch Buffet', address: '3-1 Higashi-Ikebukuro, Toshima-ku, Tokyo 170-8630, Japan', sub: '3-1 Higashi-Ikebukuro, Toshima-ku, Tokyo', lat: 35.7295, lng: 139.7191, cat: 'food', mealSlot: 'lunch_buffet', area: 'Ikebukuro', whatToBuy: 'สินค้า Pokemon Center Mega Tokyo และเสื้อกันหนาว Uniqlo' },
-      { name: 'Shinjuku Prince Hotel Lunch Buffet', address: '1-30-1 Kabukicho, Shinjuku-ku, Tokyo 160-8487, Japan', sub: '1-30-1 Kabukicho, Shinjuku-ku, Tokyo', lat: 35.6947, lng: 139.7014, cat: 'food', mealSlot: 'lunch_buffet', area: 'Shinjuku', whatToBuy: 'ขนมของฝากญี่ปุ่นที่ Don Quijote Shinjuku Kabukicho ใกล้โรงแรม' },
-      { name: 'Shibuya Hikarie Lunch Buffet', address: '2-21-1 Shibuya, Shibuya-ku, Tokyo 150-8510, Japan', sub: '2-21-1 Shibuya, Shibuya-ku, Tokyo', lat: 35.6590, lng: 139.7035, cat: 'food', mealSlot: 'lunch_buffet', area: 'Shibuya', whatToBuy: 'เบเกอรี่และขนมฝรั่งเศสชั้น B2 Shibuya Hikarie' },
-      { name: 'Asakusa View Hotel Lunch Buffet', address: '3-17-1 Nishiasakusa, Taito-ku, Tokyo 111-8765, Japan', sub: '3-17-1 Nishiasakusa, Taito-ku, Tokyo', lat: 35.7165, lng: 139.7918, cat: 'food', mealSlot: 'lunch_buffet', area: 'Ueno & Asakusa', whatToBuy: 'ขนมญี่ปุ่นโบราณและของฝากย่านอาซากุสะ' }
+      { name: 'Sunshine City', address: '3-1 Higashi-Ikebukuro, Toshima-ku, Tokyo 170-8630, Japan', sub: '3-1 Higashi-Ikebukuro, Toshima-ku, Tokyo', lat: 35.7295, lng: 139.7191, cat: 'spot', area: 'Ikebukuro', whatToBuy: 'เสื้อกันหนาว Heattech ที่ Uniqlo, สินค้า Pokemon Center Mega Tokyo และขนมญี่ปุ่น' },
+      { name: 'Nishimatsuya Ikebukuro', address: '2-65-18 Ikebukuro, Toshima-ku, Tokyo 171-0014, Japan', sub: '2-65-18 Ikebukuro, Toshima-ku, Tokyo', lat: 35.7345, lng: 139.7065, cat: 'shop', area: 'Ikebukuro', whatToBuy: 'เสื้อกันหนาวเด็ก/ผู้ใหญ่, ถุงเท้ากันหนาว, ถุงมือ และของใช้จำเป็นในญี่ปุ่น' },
+      { name: 'Roppongi Hills', address: '6-10-1 Roppongi, Minato-ku, Tokyo 106-6108, Japan', sub: '6-10-1 Roppongi, Minato-ku, Tokyo', lat: 35.6604, lng: 139.7292, cat: 'spot', area: 'Roppongi', whatToBuy: 'ขนมคริสต์มาส & ช็อกโกแลตพรีเมียมใน Roppongi Hills' },
+      { name: 'Costco Wholesale Shinmisato Warehouse', address: '2-337-1 Shinmisato, Misato, Saitama 341-0009, Japan', sub: '2-337-1 Shinmisato, Misato, Saitama', lat: 35.8872, lng: 139.8655, cat: 'shop', area: 'Toyosu & Maihama', whatToBuy: 'ขนมแพ็กใหญ่ Costco Japan, Tokyo Banana, Royce และของฝาก Duty Free สนามบิน' }
     ];
 
-    // Default Map Pins
+    // Default Map Pins (Non-meal locations from PDF + Hotel/7-11)
     const defaultMapLocations = [
       {
         id: 'hotel2',
@@ -2265,7 +2265,7 @@
       },
       {
         id: 'sunshine',
-        name: 'Sunshine City',
+        name: 'Sunshine City Ikebukuro',
         address: '3-1 Higashi-Ikebukuro, Toshima-ku, Tokyo 170-8630, Japan',
         group: 'day1',
         day: 'day1',
@@ -2273,31 +2273,7 @@
         label: '1',
         lat: 35.7295,
         lng: 139.7191,
-        note: 'เดินเล่น ช้อปปิ้ง และบุฟเฟต์กลางวัน'
-      },
-      {
-        id: 'sushiro_ike',
-        name: 'Sushiro Ikebukuro East Exit',
-        address: '1-15-9 Higashi-Ikebukuro, Toshima-ku, Tokyo 170-0013, Japan',
-        group: 'day1',
-        day: 'day1',
-        color: '#fb7185',
-        label: '🍽',
-        lat: 35.7298,
-        lng: 139.7124,
-        note: 'มื้อเย็นซูชิสายพาน'
-      },
-      {
-        id: 'rikimaru',
-        name: 'Yakiniku Rikimaru Ikebukuro',
-        address: '1-34-5 Higashi-Ikebukuro, Toshima-ku, Tokyo 170-0013, Japan',
-        group: 'day2',
-        day: 'day2',
-        color: '#fb7185',
-        label: '🍽',
-        lat: 35.7302,
-        lng: 139.7136,
-        note: 'ปิ้งย่างยากินิกุ (มื้อเย็น / บุฟเฟต์)'
+        note: 'เดินเล่น ชมบรรยากาศไฟหน้าหนาวและร้านค้าในห้าง'
       },
       {
         id: 'nishimatsuya',
@@ -2309,23 +2285,11 @@
         label: '🛍',
         lat: 35.7345,
         lng: 139.7065,
-        note: 'ช้อปปิ้งเสื้อผ้าและของใช้'
-      },
-      {
-        id: 'kura_sushi',
-        name: 'Kura Sushi Ikebukuro Sunshine 60 Street',
-        address: '1-20-9 Higashi-Ikebukuro, Toshima-ku, Tokyo 170-0013, Japan',
-        group: 'day3',
-        day: 'day3',
-        color: '#fb7185',
-        label: '🍱',
-        lat: 35.7289,
-        lng: 139.7118,
-        note: 'มื้อเย็นซูชิสายพาน'
+        note: 'ช้อปปิ้งเสื้อผ้ากันหนาวและของใช้จุกจิก'
       },
       {
         id: 'roppongi_xmas',
-        name: 'Roppongi Hills',
+        name: 'Roppongi Hills & Tokyo Tower',
         address: '6-10-1 Roppongi, Minato-ku, Tokyo 106-6108, Japan',
         group: 'day3',
         day: 'day3',
@@ -2333,61 +2297,11 @@
         label: '✨',
         lat: 35.6604,
         lng: 139.7292,
-        note: 'ไฟคริสต์มาสและวิวโตเกียวทาวเวอร์'
-      },
-      {
-        id: 'shibuya_hikarie',
-        name: 'Shibuya Hikarie',
-        address: '2-21-1 Shibuya, Shibuya-ku, Tokyo 150-8510, Japan',
-        group: 'day4',
-        day: 'day4',
-        color: '#fb7185',
-        label: '🍱',
-        lat: 35.6590,
-        lng: 139.7035,
-        note: 'บุฟเฟต์มื้อกลางวัน & เดินเล่น Shibuya'
-      },
-      {
-        id: 'hama_sushi',
-        name: 'Hama-Sushi Ikebukuro',
-        address: '1-29-1 Minami-Ikebukuro, Toshima-ku, Tokyo 171-0022, Japan',
-        group: 'day4',
-        day: 'day4',
-        color: '#fb7185',
-        label: '🍽',
-        lat: 35.7310,
-        lng: 139.7105,
-        note: 'มื้อเย็นย่าน Ikebukuro'
-      },
-      {
-        id: 'motomura',
-        name: 'Gyukatsu Motomura Shinjuku Honten',
-        address: '3-32-2 Shinjuku, Shinjuku-ku, Tokyo 160-0022, Japan',
-        group: 'day5',
-        day: 'day5',
-        color: '#fb7185',
-        label: '🍱',
-        lat: 35.6909,
-        lng: 139.7003,
-        note: 'สายกิน Shinjuku',
-        reserveUrl: 'https://www.tablecheck.com/en/shops/gyukatsu-motomura-nishishinjuku/reserve',
-        reserveLabel: 'จอง Gyukatsu Motomura ↗'
-      },
-      {
-        id: 'afuri',
-        name: 'AFURI Shinjuku Lumine',
-        address: '1-1-5 Nishi-Shinjuku, Shinjuku-ku, Tokyo 160-0023, Japan',
-        group: 'day5',
-        day: 'day5',
-        color: '#fb7185',
-        label: '🍽',
-        lat: 35.6915,
-        lng: 139.6995,
-        note: 'มื้อเย็นราเมนยูซุ Shinjuku'
+        note: 'ไฟคริสต์มาส Roppongi Hills & วิว Tokyo Tower'
       },
       {
         id: 'costco_tokyo',
-        name: 'Costco Wholesale Shinmisato Warehouse',
+        name: 'Costco / Toyosu & Maihama',
         address: '2-337-1 Shinmisato, Misato, Saitama 341-0009, Japan',
         group: 'day6',
         day: 'day6',
@@ -2395,31 +2309,19 @@
         label: '🛒',
         lat: 35.8872,
         lng: 139.8655,
-        note: 'ช้อปของฝากและบุฟเฟต์ฟู้ดคอร์ทกลางวัน'
+        note: 'ช้อปของฝาก / Costco & เดินทางกลับ'
       }
     ];
 
-    // Default Itinerary Days
+    // Default Itinerary Days built from PDF (strictly excluding breakfast, lunch, and dinner entries)
     const defaultItineraryDays = [
       {
         id: 'day1',
         title: 'Day 1 • ศุกร์ 11 ธ.ค. 2026 — ถึงโตเกียว & เดินเล่นอิเคะบุคุโระ',
-        subtitle: 'โซน Ikebukuro • ครบ 3 มื้อ (เช้า • บุฟเฟต์กลางวัน • เย็น) & เช็กอินตึก 2',
+        subtitle: 'โซน Ikebukuro • เช็กอินตึก 2 & เดินเล่น Sunshine City',
         hotelBadge: 'พัก ตึก 2',
         areaBadge: 'Ikebukuro',
         tasks: [
-          {
-            id: 'd1_m1',
-            time: '08:30',
-            cat: 'food',
-            mealSlot: 'breakfast',
-            area: 'Ikebukuro',
-            address: '2-46-3 Ikebukuro, Toshima-ku, Tokyo 171-0014, Japan',
-            title: 'มื้อเช้า: แซนด์วิช กาแฟร้อน & ผลไม้สด (7-Eleven / สถานี)',
-            desc: 'เติมพลังมื้อเช้าแบบไว ๆ ก่อนเริ่มเดินเที่ยวและเช็กอิน',
-            whatToBuy: 'บัตร Welcome Suica/IC, ถุงร้อน Kairo กันหนาว และสมูทตี้ผลไม้ปั่น 7-Eleven',
-            pinId: '7eleven_ike'
-          },
           {
             id: 'd1_1',
             time: '10:30',
@@ -2431,18 +2333,6 @@
             pinId: 'hotel2'
           },
           {
-            id: 'd1_m2',
-            time: '12:00',
-            cat: 'food',
-            mealSlot: 'lunch_buffet',
-            isBuffet: true,
-            area: 'Ikebukuro',
-            address: '3-1 Higashi-Ikebukuro, Toshima-ku, Tokyo 170-8630, Japan',
-            title: 'มื้อกลางวัน (บุฟเฟต์): บุฟเฟต์นานาชาติ & ของหวานที่ Sunshine City',
-            desc: 'อิ่มไม่อั้นช่วงเที่ยงในย่าน Ikebukuro เติมพลังก่อนเดินช้อปปิ้งช่วงบ่าย',
-            pinId: 'sunshine'
-          },
-          {
             id: 'd1_2',
             time: '15:00',
             cat: 'spot',
@@ -2452,39 +2342,17 @@
             desc: 'เดินย่อย ชมบรรยากาศไฟหน้าหนาวและร้านค้าในห้าง',
             whatToBuy: 'เสื้อกันหนาว Heattech ที่ Uniqlo, สินค้า Pokemon Center Mega Tokyo และขนมญี่ปุ่น',
             pinId: 'sunshine'
-          },
-          {
-            id: 'd1_m3',
-            time: '18:30',
-            cat: 'food',
-            mealSlot: 'dinner',
-            area: 'Ikebukuro',
-            address: '1-15-9 Higashi-Ikebukuro, Toshima-ku, Tokyo 170-0013, Japan',
-            title: 'มื้อเย็น: Sushiro Ikebukuro East Exit',
-            desc: 'เลือกเมนูซูชิ แซลมอน ของทอด และของหวานปิดท้ายวันแรก',
-            pinId: 'sushiro_ike'
           }
         ]
       },
       {
         id: 'day2',
         title: 'Day 2 • เสาร์ 12 ธ.ค. 2026 — สลับตึกโรงแรม & ช้อปปิ้ง Ikebukuro',
-        subtitle: 'โซน Ikebukuro • ครบ 3 มื้อ (เช้า • บุฟเฟต์กลางวัน • เย็น) & ย้ายไปตึก 1',
+        subtitle: 'โซน Ikebukuro • ย้ายไปตึก 1 & ช้อปปิ้ง Nishimatsuya',
         hotelBadge: 'ย้ายไป ตึก 1',
         warnBadge: 'Switch Building',
         areaBadge: 'Ikebukuro',
         tasks: [
-          {
-            id: 'd2_m1',
-            time: '08:00',
-            cat: 'food',
-            mealSlot: 'breakfast',
-            area: 'Ikebukuro',
-            address: '2-51-2 Ikebukuro, Toshima-ku, Tokyo 171-0014, Japan',
-            title: 'มื้อเช้า: อาหารเช้าที่ Toyoko Inn / คาเฟ่ใกล้สถานี',
-            desc: 'ทานมื้อเช้าก่อนแพ็กของย้ายไปตึก 1',
-            pinId: 'hotel2'
-          },
           {
             id: 'd2_1',
             time: '09:30',
@@ -2496,18 +2364,6 @@
             pinId: 'hotel1'
           },
           {
-            id: 'd2_m2',
-            time: '12:00',
-            cat: 'food',
-            mealSlot: 'lunch_buffet',
-            isBuffet: true,
-            area: 'Ikebukuro',
-            address: '1-34-5 Higashi-Ikebukuro, Toshima-ku, Tokyo 170-0013, Japan',
-            title: 'มื้อกลางวัน (บุฟเฟต์): บุฟเฟต์ปิ้งย่าง & ซูชิย่าน Ikebukuro',
-            desc: 'บุฟเฟต์มื้อกลางวันสุดคุ้ม เนื้อสไลซ์ ผักสด ซุป และเครื่องดื่ม',
-            pinId: 'rikimaru'
-          },
-          {
             id: 'd2_2',
             time: '15:00',
             cat: 'shop',
@@ -2517,39 +2373,17 @@
             desc: 'เลือกซื้อเสื้อผ้ากันหนาวและของใช้จุกจิก',
             whatToBuy: 'เสื้อกันหนาวเด็ก/ผู้ใหญ่, ถุงเท้ากันหนาว, ถุงมือ และของใช้จำเป็นในญี่ปุ่น',
             pinId: 'nishimatsuya'
-          },
-          {
-            id: 'd2_m3',
-            time: '18:30',
-            cat: 'food',
-            mealSlot: 'dinner',
-            area: 'Ikebukuro',
-            address: '1-34-5 Higashi-Ikebukuro, Toshima-ku, Tokyo 170-0013, Japan',
-            title: 'มื้อเย็น: Yakiniku Rikimaru Ikebukuro',
-            desc: 'มื้อเย็นปิ้งย่างยากินิกุและเครื่องเคียงสไตล์ญี่ปุ่น',
-            pinId: 'rikimaru'
           }
         ]
       },
       {
         id: 'day3',
         title: 'Day 3 • อาทิตย์ 13 ธ.ค. 2026 — กลับตึก 2 & ไฟคริสต์มาส Roppongi Hills',
-        subtitle: 'โซน Roppongi / Tokyo Tower • ครบ 3 มื้อ (เช้า • บุฟเฟต์กลางวัน • เย็น)',
+        subtitle: 'โซน Roppongi / Tokyo Tower • กลับตึก 2 & ชมไฟคริสต์มาส',
         hotelBadge: 'กลับ ตึก 2',
         warnBadge: 'Switch Back',
         areaBadge: 'Roppongi',
         tasks: [
-          {
-            id: 'd3_m1',
-            time: '08:00',
-            cat: 'food',
-            mealSlot: 'breakfast',
-            area: 'Ikebukuro',
-            address: '2-5-11 Ikebukuro, Toshima-ku, Tokyo 171-0014, Japan',
-            title: 'มื้อเช้า: มื้อเช้าก่อนย้ายกลับตึก 2',
-            desc: 'ทานมื้อเช้าอุ่น ๆ ที่โรงแรมหรือร้านเบเกอรี่ย่าน Ikebukuro',
-            pinId: 'hotel1'
-          },
           {
             id: 'd3_1',
             time: '10:00',
@@ -2561,18 +2395,6 @@
             pinId: 'hotel2'
           },
           {
-            id: 'd3_m2',
-            time: '12:00',
-            cat: 'food',
-            mealSlot: 'lunch_buffet',
-            isBuffet: true,
-            area: 'Roppongi',
-            address: '6-10-1 Roppongi, Minato-ku, Tokyo 106-6108, Japan',
-            title: 'มื้อกลางวัน (บุฟเฟต์): บุฟเฟต์มื้อกลางวันย่าน Roppongi Hills',
-            desc: 'บุฟเฟต์ช่วงกลางวันก่อนเดินเล่นและรอชมไฟคริสต์มาส',
-            pinId: 'roppongi_xmas'
-          },
-          {
             id: 'd3_2',
             time: '17:30',
             cat: 'spot',
@@ -2582,127 +2404,32 @@
             desc: 'ถ่ายรูป Keyakizaka Illumination และวิวเมืองยามค่ำคืน',
             whatToBuy: 'ขนมคริสต์มาส & ช็อกโกแลตพรีเมียมใน Roppongi Hills',
             pinId: 'roppongi_xmas'
-          },
-          {
-            id: 'd3_m3',
-            time: '19:30',
-            cat: 'food',
-            mealSlot: 'dinner',
-            area: 'Ikebukuro',
-            address: '1-20-9 Higashi-Ikebukuro, Toshima-ku, Tokyo 170-0013, Japan',
-            title: 'มื้อเย็น: Kura Sushi Ikebukuro Sunshine 60 Street',
-            desc: 'มื้อเย็นซูชิและของร้อนก่อนกลับเข้าที่พัก',
-            pinId: 'kura_sushi'
           }
         ]
       },
       {
         id: 'day4',
         title: 'Day 4 • จันทร์ 14 ธ.ค. 2026 — โซน Shibuya / ยืดหยุ่นตามอากาศ',
-        subtitle: 'โซน Shibuya • ครบ 3 มื้อ (เช้า • บุฟเฟต์กลางวัน • เย็น) ปรับได้ตามอากาศ',
+        subtitle: 'โซน Shibuya • ปรับได้ตามอากาศ',
         hotelBadge: 'พัก ตึก 2',
         areaBadge: 'Shibuya',
-        tasks: [
-          {
-            id: 'd4_m1',
-            time: '08:15',
-            cat: 'food',
-            mealSlot: 'breakfast',
-            area: 'Ikebukuro',
-            address: '2-51-2 Ikebukuro, Toshima-ku, Tokyo 171-0014, Japan',
-            title: 'มื้อเช้า: มื้อเช้าชิล ๆ รอบ Ikebukuro',
-            desc: 'ไม่รีบย้ายกระเป๋า ทานมื้อเช้าแล้วเช็กสภาพอากาศ',
-            pinId: 'hotel2'
-          },
-          {
-            id: 'd4_m2',
-            time: '12:00',
-            cat: 'food',
-            mealSlot: 'lunch_buffet',
-            isBuffet: true,
-            area: 'Shibuya',
-            address: '2-21-1 Shibuya, Shibuya-ku, Tokyo 150-8510, Japan',
-            title: 'มื้อกลางวัน (บุฟเฟต์): บุฟเฟต์มื้อกลางวันย่าน Shibuya Hikarie',
-            desc: 'บุฟเฟต์มื้อกลางวันเติมพลังเต็มที่ (หรือสลับเป็น DisneySea / สกี หากฟ้าใส)',
-            whatToBuy: 'ขนมเบเกอรี่ชั้น B2 Shibuya Hikarie และของฝากย่าน Shibuya',
-            tip: 'หากอากาศดีฟ้าใส สามารถสลับไป Tokyo DisneySea หรือ Gala Yuzawa ได้',
-            pinId: 'shibuya_hikarie'
-          },
-          {
-            id: 'd4_m3',
-            time: '18:30',
-            cat: 'food',
-            mealSlot: 'dinner',
-            area: 'Ikebukuro',
-            address: '1-29-1 Minami-Ikebukuro, Toshima-ku, Tokyo 171-0022, Japan',
-            title: 'มื้อเย็น: Hama-Sushi Ikebukuro',
-            desc: 'เลือกซูชิและเมนูอุด้ง/ซุปอุ่น ๆ คลายหนาว',
-            pinId: 'hama_sushi'
-          }
-        ]
+        tasks: []
       },
       {
         id: 'day5',
         title: 'Day 5 • อังคาร 15 ธ.ค. 2026 — สายกิน Shinjuku • บุฟเฟต์ & ราเมน',
-        subtitle: 'โซน Shinjuku • ครบ 3 มื้อ (เช้า • บุฟเฟต์กลางวัน • เย็น) คืนสุดท้ายที่ตึก 2',
+        subtitle: 'โซน Shinjuku • คืนสุดท้ายที่ตึก 2',
         hotelBadge: 'พัก ตึก 2',
         areaBadge: 'Shinjuku',
-        tasks: [
-          {
-            id: 'd5_m1',
-            time: '08:00',
-            cat: 'food',
-            mealSlot: 'breakfast',
-            area: 'Ikebukuro',
-            address: '2-51-2 Ikebukuro, Toshima-ku, Tokyo 171-0014, Japan',
-            title: 'มื้อเช้า: มื้อเช้าก่อนเข้า Shinjuku',
-            desc: 'ทานมื้อเช้าเบา ๆ รองท้องสำหรับบุฟเฟต์มื้อกลางวัน',
-            pinId: 'hotel2'
-          },
-          {
-            id: 'd5_m2',
-            time: '12:00',
-            cat: 'food',
-            mealSlot: 'lunch_buffet',
-            isBuffet: true,
-            area: 'Shinjuku',
-            address: '3-32-2 Shinjuku, Shinjuku-ku, Tokyo 160-0022, Japan',
-            title: 'มื้อกลางวัน (บุฟเฟต์): บุฟเฟต์มื้อกลางวัน Shinjuku & Gyukatsu Motomura',
-            desc: 'อิ่มมื้อกลางวันจัดเต็มย่าน Shinjuku ก่อนเดินช้อปปิ้งรอบสถานี',
-            whatToBuy: 'เครื่องสำอาง/ยาที่ Matsumoto Kiyoshi Shinjuku และขนมใต้ดินห้าง Isetan / Lumine',
-            pinId: 'motomura'
-          },
-          {
-            id: 'd5_m3',
-            time: '18:30',
-            cat: 'food',
-            mealSlot: 'dinner',
-            area: 'Shinjuku',
-            address: '1-1-5 Nishi-Shinjuku, Shinjuku-ku, Tokyo 160-0023, Japan',
-            title: 'มื้อเย็น: AFURI Ramen Shinjuku Lumine',
-            desc: 'ซดน้ำซุปร้อน ๆ หอมยูซุ ก่อนเตรียมตัวเก็บกระเป๋า',
-            pinId: 'afuri'
-          }
-        ]
+        tasks: []
       },
       {
         id: 'day6',
         title: 'Day 6 • พุธ 16 ธ.ค. 2026 — ช้อปส่งท้าย & เดินทางกลับ',
-        subtitle: 'โซน Toyosu / Costco & Airport • ครบ 3 มื้อ (เช้า • บุฟเฟต์กลางวัน • เย็น)',
+        subtitle: 'โซน Toyosu / Costco & Airport • เช็กเอาต์ & ช้อปส่งท้าย',
         hotelBadge: 'Check-out',
         areaBadge: 'Toyosu & Maihama',
         tasks: [
-          {
-            id: 'd6_m1',
-            time: '07:30',
-            cat: 'food',
-            mealSlot: 'breakfast',
-            area: 'Ikebukuro',
-            address: '2-51-2 Ikebukuro, Toshima-ku, Tokyo 171-0014, Japan',
-            title: 'มื้อเช้า: มื้อเช้าวันเช็กเอาต์',
-            desc: 'ทานมื้อเช้าและตรวจเช็กสัมภาระก่อนออกจากโรงแรม',
-            pinId: 'hotel2'
-          },
           {
             id: 'd6_1',
             time: '09:00',
@@ -2712,18 +2439,6 @@
             title: 'เช็กเอาต์และตรวจเช็กสัมภาระ',
             desc: 'ตรวจสอบพาสปอร์ต บัตร IC และของใช้ทั้งหมดให้ครบถ้วน',
             pinId: 'hotel2'
-          },
-          {
-            id: 'd6_m2',
-            time: '12:00',
-            cat: 'food',
-            mealSlot: 'lunch_buffet',
-            isBuffet: true,
-            area: 'Toyosu & Maihama',
-            address: '2-337-1 Shinmisato, Misato, Saitama 341-0009, Japan',
-            title: 'มื้อกลางวัน (บุฟเฟต์): บุฟเฟต์มื้อกลางวันก่อนช้อปส่งท้าย',
-            desc: 'อิ่มมื้อกลางวันแบบบุฟเฟต์ก่อนเดินเลือกของฝากและขนม',
-            pinId: 'costco_tokyo'
           },
           {
             id: 'd6_2',
@@ -2741,18 +2456,18 @@
     ];
 
     // State Management (supports moving items across days, editing addresses/notes, and Firebase sync)
-    const STORAGE_KEY = 'tokyo_2026_trip_state_v10';
+    const STORAGE_KEY = 'tokyo_2026_trip_state_v11';
     const FB_CONFIG_KEY = 'tokyo_2026_firebase_cfg_v1';
 
     let appState = {
       completed: {},
       customNotes: [],
       customTasks: {},
-      movedTasks: {},        // { [taskId]: { targetDayId, taskSnapshot } } for moving default tasks across days
-      taskEdits: {},         // { [taskId]: { title, address, note, whatToBuy, tip, lat, lng } }
+      movedTasks: {},
+      taskEdits: {},
       deletedTaskIds: [],
       customPins: [],
-      pinDayOverrides: {},   // { [pinId]: dayId }
+      pinDayOverrides: {},
       optimizedDayOrders: {},
       orderSourceByDay: {},
       manualEditDays: {},
@@ -2906,17 +2621,14 @@
     }
 
     function getRawCombinedDayTasks(day) {
-      // Base tasks that belong to this day and haven't been deleted or moved away
       const baseTasks = day.tasks
         .filter(t => !appState.deletedTaskIds.includes(t.id) && !appState.movedTasks[t.id])
         .map(applyTaskEdits);
 
-      // Default tasks moved INTO this day from another day
       const movedIntoThisDay = Object.values(appState.movedTasks)
         .filter(entry => entry && entry.targetDayId === day.id && entry.taskSnapshot && !appState.deletedTaskIds.includes(entry.taskSnapshot.id))
         .map(entry => applyTaskEdits({ ...entry.taskSnapshot, movedFromDay: entry.fromDayId }));
 
-      // Custom tasks created in (or moved to) this day
       const addedTasks = (appState.customTasks[day.id] || [])
         .filter(t => !appState.deletedTaskIds.includes(t.id))
         .map(applyTaskEdits);
@@ -2943,7 +2655,7 @@
       return ordered;
     }
 
-    // Move ANY task (default or custom) from one day to another day
+    // Move ANY task from one day to another day
     function moveTaskToAnotherDay(fromDayId, taskId, toDayId) {
       if (!toDayId || fromDayId === toDayId) return;
 
@@ -2957,7 +2669,6 @@
           appState.customTasks[toDayId].push(targetTask);
         }
       } else {
-        // Default task: find original definition or existing moved entry
         let origTask = null;
         let origDayId = fromDayId;
         for (const d of defaultItineraryDays) {
@@ -2982,7 +2693,6 @@
         }
       }
 
-      // Clean order arrays
       if (Array.isArray(appState.optimizedDayOrders[fromDayId])) {
         appState.optimizedDayOrders[fromDayId] = appState.optimizedDayOrders[fromDayId].filter(id => id !== taskId);
       }
@@ -2992,7 +2702,6 @@
         }
       }
 
-      // Also update pin group on the map if it has a pin
       if (targetTask && targetTask.pinId) {
         const customPin = appState.customPins.find(p => p.id === targetTask.pinId);
         if (customPin) {
@@ -3014,7 +2723,6 @@
       }, 100);
     }
 
-    // Inline Edit Address, Note, What to Buy & Tip
     function toggleInlineEdit(taskId) {
       editingTaskId = editingTaskId === taskId ? null : taskId;
       renderItinerary();
@@ -3037,7 +2745,6 @@
         tip: tipVal
       };
 
-      // Try geocoding updated address via Photon so map pin & proximity update too
       if (cleanAddr && (!currentTask || cleanAddr !== currentTask.address)) {
         try {
           const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(cleanAddr)}&lat=35.6895&lon=139.6917&limit=1&lang=en`;
@@ -3394,7 +3101,7 @@
       return { lat: base.lat + step, lng: base.lng - step, inferred: true, address: base.address };
     }
 
-    // Live Place & Address Autocomplete (Photon OpenStreetMap API biased to Tokyo + Local Directory)
+    // Live Place & Address Autocomplete
     const titleInputEl = document.getElementById('planTitleInput');
     const addrInputEl = document.getElementById('planAddressInput');
     const suggestionsBoxEl = document.getElementById('placeSuggestions');
@@ -3988,7 +3695,7 @@
                 </div>
               `;
             }).join('')
-          : `<div style="text-align:center;color:var(--text-muted);font-size:0.88rem;padding:12px;">ยังไม่มีรายการแสดงในวันนี้</div>`;
+          : `<div style="text-align:center;color:var(--text-muted);font-size:0.88rem;padding:12px;">ยังไม่มีรายการแสดงในวันนี้ (กด "+ เพิ่มในวันนี้" หรือย้ายรายการจากวันอื่นมาได้เลย)</div>`;
 
         let statusText = 'จัดลำดับเอง (↑/↓) หรือให้ AI จัดลำดับไม่ย้อนไปมา';
         if (isManualEdit) {
@@ -4079,7 +3786,7 @@
       document.getElementById('advancedDrawer').classList.toggle('open');
     });
 
-    // Submit Easy + Complex Add Form (Smart Proximity AI + Auto-Route Order + Firebase Sync)
+    // Submit Easy + Complex Add Form
     document.getElementById('addPlanForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const rawDayChoice = document.getElementById('planDaySelect').value;
