@@ -1,0 +1,4279 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tokyo Winter Trip 2026 | Dec 11 – Dec 16 (Firebase Cloud Sync, Move Between Days, Edit Address & Notes)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet CSS (No API Key Required) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <style>
+    :root {
+      --bg-primary: #0b1120;
+      --bg-secondary: #111827;
+      --bg-card: rgba(30, 41, 59, 0.74);
+      --bg-card-hover: rgba(30, 41, 59, 0.96);
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-glow: rgba(56, 189, 248, 0.5);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent-blue: #38bdf8;
+      --accent-indigo: #818cf8;
+      --accent-rose: #fb7185;
+      --accent-amber: #fbbf24;
+      --accent-emerald: #34d399;
+      --accent-purple: #c084fc;
+      --accent-orange: #fb923c;
+      --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.45), 0 8px 10px -6px rgba(0, 0, 0, 0.35);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Thai', sans-serif;
+      background-color: var(--bg-primary);
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.12) 0%, transparent 38%),
+        radial-gradient(circle at 88% 20%, rgba(251, 113, 133, 0.1) 0%, transparent 40%),
+        radial-gradient(circle at 50% 85%, rgba(129, 140, 248, 0.1) 0%, transparent 45%);
+      color: var(--text-main);
+      line-height: 1.65;
+      min-height: 100vh;
+      padding-bottom: 80px;
+    }
+
+    .snow-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -10px;
+      color: rgba(255, 255, 255, 0.22);
+      font-size: 1rem;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(105vh) rotate(360deg);
+      }
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Top Status Bar */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(11, 17, 32, 0.92);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 12px 0;
+    }
+
+    .top-bar-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-indigo));
+      color: #0b1120;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .jump-map-btn {
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--accent-blue);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .jump-map-btn:hover {
+      background: var(--accent-blue);
+      color: #0b1120;
+    }
+
+    .jump-add-btn {
+      background: rgba(52, 211, 153, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: var(--accent-emerald);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .jump-add-btn:hover {
+      background: var(--accent-emerald);
+      color: #064e3b;
+    }
+
+    .firebase-toggle-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-main);
+      background: rgba(251, 191, 36, 0.14);
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(251, 191, 36, 0.42);
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s ease;
+    }
+
+    .firebase-toggle-btn:hover {
+      background: rgba(251, 191, 36, 0.26);
+    }
+
+    .firebase-toggle-btn.connected {
+      background: rgba(52, 211, 153, 0.16);
+      border-color: rgba(52, 211, 153, 0.48);
+      color: #a7f3d0;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background-color: var(--accent-amber);
+      box-shadow: 0 0 10px var(--accent-amber);
+      flex-shrink: 0;
+    }
+
+    .status-dot.connected {
+      background-color: var(--accent-emerald);
+      box-shadow: 0 0 10px var(--accent-emerald);
+    }
+
+    .status-dot.error {
+      background-color: var(--accent-rose);
+      box-shadow: 0 0 10px var(--accent-rose);
+    }
+
+    /* Firebase Sync Drawer */
+    .firebase-drawer {
+      display: none;
+      margin-top: 12px;
+      padding: 14px 16px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: var(--radius-md);
+    }
+
+    .firebase-drawer.open {
+      display: block;
+    }
+
+    .firebase-drawer-row {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr auto auto;
+      gap: 10px;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    .firebase-hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: 36px 0 22px;
+      text-align: center;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--accent-blue);
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.9rem, 4.2vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      background: linear-gradient(to right, #ffffff, #bae6fd, #fbcfe8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      max-width: 840px;
+      margin: 0 auto 22px;
+      font-size: 0.98rem;
+    }
+
+    /* Progress Dashboard */
+    .progress-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px 24px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-lg);
+      backdrop-filter: blur(12px);
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .progress-title {
+      font-weight: 700;
+      font-size: 0.98rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .progress-stats {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 11px;
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-blue), var(--accent-indigo), var(--accent-rose));
+      border-radius: 999px;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Under-Day Action Bar */
+    .day-under-bar {
+      padding: 12px 24px;
+      background: rgba(15, 23, 42, 0.72);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .day-under-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .day-under-note {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .day-gmaps-link {
+      background: linear-gradient(135deg, rgba(52, 211, 153, 0.22), rgba(56, 189, 248, 0.22));
+      border: 1px solid rgba(52, 211, 153, 0.5);
+      color: #a7f3d0;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.79rem;
+      font-weight: 800;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.18s ease;
+    }
+
+    .day-gmaps-link:hover {
+      background: linear-gradient(135deg, var(--accent-emerald), var(--accent-blue));
+      color: #06281e;
+    }
+
+    .manual-mode-btn {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #bae6fd;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.79rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.18s ease;
+    }
+
+    .manual-mode-btn:hover {
+      background: var(--accent-blue);
+      color: #0b1120;
+    }
+
+    .manual-mode-btn.active {
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-emerald));
+      color: #06281e;
+      border-color: transparent;
+    }
+
+    .ai-order-btn {
+      background: rgba(192, 132, 252, 0.16);
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      color: #e9d5ff;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.79rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.18s ease;
+    }
+
+    .ai-order-btn:hover {
+      background: var(--accent-purple);
+      color: #1e1035;
+    }
+
+    .ai-order-btn.active {
+      background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+      color: #0b1120;
+      border-color: transparent;
+    }
+
+    .ai-revert-btn {
+      background: rgba(148, 163, 184, 0.14);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: var(--text-muted);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.18s ease;
+    }
+
+    .ai-revert-btn:hover {
+      color: var(--text-main);
+      border-color: var(--text-main);
+    }
+
+    .step-order-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #f3e8ff;
+      background: rgba(192, 132, 252, 0.24);
+      border: 1px solid rgba(192, 132, 252, 0.4);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .step-order-badge.manual-badge {
+      color: #bae6fd;
+      background: rgba(56, 189, 248, 0.22);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    .move-btns-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-right: 4px;
+    }
+
+    .move-step-btn {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #e0f2fe;
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      line-height: 1.35;
+      transition: all 0.15s ease;
+    }
+
+    .move-step-btn:hover:not(:disabled) {
+      background: var(--accent-blue);
+      color: #0b1120;
+    }
+
+    .move-step-btn:disabled {
+      opacity: 0.28;
+      cursor: not-allowed;
+    }
+
+    /* Interactive Map Section */
+    .map-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow-lg);
+      backdrop-filter: blur(12px);
+    }
+
+    .map-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .map-header h2 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .map-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .map-filter-btn {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .map-filter-btn:hover {
+      color: var(--text-main);
+      border-color: var(--accent-blue);
+    }
+
+    .map-filter-btn.active {
+      background: var(--accent-blue);
+      color: #0b1120;
+      border-color: var(--accent-blue);
+    }
+
+    .map-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 290px;
+      gap: 16px;
+    }
+
+    #tokyoMap {
+      width: 100%;
+      min-width: 0;
+      height: 450px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      z-index: 2;
+      background: #1e293b;
+    }
+
+    .map-sidebar {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      height: 450px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .map-sidebar-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border-subtle);
+      position: sticky;
+      top: 0;
+      background: #0f172a;
+      z-index: 3;
+    }
+
+    .pin-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      background: rgba(30, 41, 59, 0.55);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: left;
+      color: var(--text-main);
+      font-family: inherit;
+    }
+
+    .pin-item:hover {
+      background: rgba(30, 41, 59, 0.95);
+      border-color: var(--accent-blue);
+      transform: translateX(2px);
+    }
+
+    .pin-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      margin-top: 4px;
+      flex-shrink: 0;
+    }
+
+    .pin-info-title {
+      font-size: 0.83rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .pin-info-sub {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .map-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 12px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    /* Custom Leaflet Dark Popup */
+    .leaflet-popup-content-wrapper {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+    }
+    .leaflet-popup-tip {
+      background: #1e293b;
+    }
+    .leaflet-popup-content {
+      margin: 12px 14px;
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Thai', sans-serif;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+    .popup-badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.2);
+      color: #38bdf8;
+      margin-bottom: 4px;
+    }
+    .popup-title {
+      font-weight: 800;
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+      color: #ffffff;
+    }
+    .popup-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .popup-link {
+      display: inline-block;
+      color: #38bdf8;
+      font-weight: 700;
+      text-decoration: none;
+      font-size: 0.8rem;
+    }
+    .popup-link.reserve {
+      color: #34d399;
+    }
+    .popup-link:hover {
+      text-decoration: underline;
+    }
+
+    .custom-pin {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      color: #0b1120;
+      font-weight: 800;
+      font-size: 12px;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.55);
+      transition: transform 0.2s ease;
+    }
+    .custom-pin:hover {
+      transform: scale(1.2);
+    }
+
+    /* Hotel Schedule Matrix */
+    .hotel-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .hotel-night {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      position: relative;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .hotel-night:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-glow);
+    }
+
+    .hotel-night.switch-day {
+      border-color: rgba(251, 191, 36, 0.45);
+      background: linear-gradient(145deg, rgba(30, 41, 59, 0.85), rgba(120, 53, 15, 0.22));
+    }
+
+    .night-date {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .night-building {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin: 4px 0;
+      color: var(--text-main);
+    }
+
+    .night-note {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .night-reserve-link {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent-emerald);
+      text-decoration: none;
+    }
+
+    .night-reserve-link:hover {
+      text-decoration: underline;
+    }
+
+    /* Composer */
+    .planner-composer {
+      background: var(--bg-card);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-lg);
+      backdrop-filter: blur(12px);
+      position: relative;
+      z-index: 40;
+    }
+
+    .composer-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .composer-top h3 {
+      font-size: 1.12rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .quick-row {
+      display: grid;
+      grid-template-columns: 185px 155px 140px 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .field-control {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.88rem;
+    }
+
+    .field-control:focus {
+      outline: none;
+      border-color: var(--accent-blue);
+    }
+
+    .place-autocomplete-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .place-input-inner {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .place-input-inner input {
+      padding-right: 118px;
+    }
+
+    .matched-pill {
+      position: absolute;
+      right: 8px;
+      display: none;
+      align-items: center;
+      gap: 5px;
+      background: rgba(52, 211, 153, 0.18);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: var(--accent-emerald);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    .matched-pill.visible {
+      display: inline-flex;
+    }
+
+    .place-suggestions {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: #0f172a;
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      border-radius: var(--radius-md);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.82);
+      max-height: 310px;
+      overflow-y: auto;
+      z-index: 1200;
+      display: none;
+    }
+
+    .place-suggestions.open {
+      display: block;
+    }
+
+    .suggestion-header {
+      padding: 7px 12px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: rgba(30, 41, 59, 0.85);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .suggestion-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+      padding: 10px 12px;
+      color: var(--text-main);
+      cursor: pointer;
+      font-family: inherit;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      transition: background 0.15s ease;
+    }
+
+    .suggestion-item:last-child {
+      border-bottom: none;
+    }
+
+    .suggestion-item:hover,
+    .suggestion-item.active {
+      background: rgba(56, 189, 248, 0.18);
+    }
+
+    .suggestion-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .suggestion-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .suggestion-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    .suggestion-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--accent-emerald);
+      background: rgba(52, 211, 153, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .suggestion-status {
+      padding: 12px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .advanced-toggle-btn {
+      background: rgba(129, 140, 248, 0.14);
+      border: 1px solid rgba(129, 140, 248, 0.35);
+      color: var(--accent-indigo);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s ease;
+    }
+
+    .advanced-toggle-btn:hover {
+      background: rgba(129, 140, 248, 0.26);
+    }
+
+    .advanced-drawer {
+      display: none;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border-subtle);
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .advanced-drawer.open {
+      display: grid;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .smart-parse-hint {
+      grid-column: 1 / -1;
+      font-size: 0.76rem;
+      color: var(--accent-blue);
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      padding: 7px 11px;
+      border-radius: 8px;
+    }
+
+    /* Filter & Action Bar */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .filter-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      background: rgba(30, 41, 59, 0.65);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+      border-color: var(--accent-blue);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-indigo));
+      color: #0b1120;
+      border-color: transparent;
+      font-weight: 700;
+    }
+
+    .action-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-ghost {
+      background: rgba(30, 41, 59, 0.65);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(51, 65, 85, 0.85);
+      color: var(--text-main);
+    }
+
+    /* Day Cards */
+    .day-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      margin-bottom: 28px;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+      backdrop-filter: blur(12px);
+    }
+
+    .day-header {
+      padding: 20px 24px;
+      background: linear-gradient(90deg, rgba(15, 23, 42, 0.9), rgba(30, 41, 59, 0.6));
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .day-title-group h2 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .day-subtitle {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .day-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .badge-hotel {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent-blue);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .badge-warn {
+      background: rgba(251, 191, 36, 0.15);
+      color: var(--accent-amber);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+    }
+
+    .badge-area {
+      background: rgba(192, 132, 252, 0.15);
+      color: var(--accent-purple);
+      border: 1px solid rgba(192, 132, 252, 0.3);
+    }
+
+    .quick-day-add-btn {
+      background: rgba(52, 211, 153, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      color: var(--accent-emerald);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.18s ease;
+    }
+
+    .quick-day-add-btn:hover {
+      background: var(--accent-emerald);
+      color: #064e3b;
+    }
+
+    /* Timeline Items */
+    .timeline {
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 16px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      transition: all 0.22s ease;
+    }
+
+    .task-item:hover {
+      background: rgba(15, 23, 42, 0.88);
+      border-color: rgba(148, 163, 184, 0.35);
+    }
+
+    .task-item.newly-added {
+      border-color: rgba(52, 211, 153, 0.55);
+      background: rgba(15, 23, 42, 0.82);
+    }
+
+    .task-item.completed {
+      opacity: 0.58;
+      background: rgba(15, 23, 42, 0.32);
+      border-color: rgba(52, 211, 153, 0.25);
+    }
+
+    .task-item.completed .task-title {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .checkbox-wrapper {
+      position: relative;
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .checkbox-wrapper input {
+      opacity: 0;
+      width: 24px;
+      height: 24px;
+      cursor: pointer;
+      position: absolute;
+      z-index: 2;
+    }
+
+    .checkmark {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 24px;
+      width: 24px;
+      background-color: rgba(30, 41, 59, 0.9);
+      border: 2px solid var(--text-dim);
+      border-radius: 7px;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .checkbox-wrapper input:hover ~ .checkmark {
+      border-color: var(--accent-blue);
+    }
+
+    .checkbox-wrapper input:checked ~ .checkmark {
+      background-color: var(--accent-emerald);
+      border-color: var(--accent-emerald);
+    }
+
+    .checkmark::after {
+      content: "✓";
+      color: #064e3b;
+      font-weight: 900;
+      font-size: 14px;
+      display: none;
+    }
+
+    .checkbox-wrapper input:checked ~ .checkmark::after {
+      display: block;
+    }
+
+    .task-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .task-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .task-right-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .move-day-select {
+      background: rgba(30, 41, 59, 0.95);
+      border: 1px solid rgba(129, 140, 248, 0.42);
+      color: #e0e7ff;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .move-day-select:hover {
+      border-color: var(--accent-blue);
+    }
+
+    .edit-task-btn {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.18s ease;
+    }
+
+    .edit-task-btn:hover {
+      background: var(--accent-blue);
+      color: #0b1120;
+    }
+
+    .inline-edit-panel {
+      margin-top: 10px;
+      padding: 12px;
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .inline-edit-panel .full-span {
+      grid-column: 1 / -1;
+    }
+
+    .inline-edit-actions {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .task-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .time-pill {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+      background: rgba(56, 189, 248, 0.12);
+      padding: 2px 9px;
+      border-radius: 6px;
+    }
+
+    .meal-pill {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #fecdd3;
+      background: rgba(251, 113, 133, 0.2);
+      border: 1px solid rgba(251, 113, 133, 0.4);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .buffet-pill {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #fde68a;
+      background: rgba(251, 191, 36, 0.22);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .cost-pill {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent-emerald);
+      background: rgba(52, 211, 153, 0.12);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .custom-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #e0e7ff;
+      background: rgba(129, 140, 248, 0.22);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .ai-day-badge {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #f3e8ff;
+      background: rgba(192, 132, 252, 0.22);
+      border: 1px solid rgba(192, 132, 252, 0.4);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .cat-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+
+    .cat-food { background: rgba(251, 113, 133, 0.16); color: var(--accent-rose); }
+    .cat-spot { background: rgba(129, 140, 248, 0.16); color: var(--accent-indigo); }
+    .cat-shop { background: rgba(251, 191, 36, 0.16); color: var(--accent-amber); }
+    .cat-hotel { background: rgba(52, 211, 153, 0.16); color: var(--accent-emerald); }
+    .cat-konbini { background: rgba(249, 115, 22, 0.18); color: #fb923c; }
+    .cat-transit { background: rgba(56, 189, 248, 0.18); color: #38bdf8; }
+
+    .delete-task-btn {
+      background: rgba(251, 113, 133, 0.12);
+      border: 1px solid rgba(251, 113, 133, 0.28);
+      color: var(--accent-rose);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      flex-shrink: 0;
+      transition: all 0.18s ease;
+    }
+
+    .delete-task-btn:hover {
+      background: var(--accent-rose);
+      color: #0b1120;
+    }
+
+    .task-title {
+      font-size: 1.04rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .clickable-place-title {
+      cursor: pointer;
+      transition: color 0.18s ease;
+    }
+
+    .clickable-place-title:hover {
+      color: var(--accent-blue);
+      text-decoration: underline;
+    }
+
+    .task-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .task-note-box {
+      margin-top: 8px;
+      font-size: 0.82rem;
+      color: #e0f2fe;
+      background: rgba(56, 189, 248, 0.12);
+      border-left: 3px solid var(--accent-blue);
+      padding: 6px 10px;
+      border-radius: 0 6px 6px 0;
+    }
+
+    .task-buy-box {
+      margin-top: 8px;
+      font-size: 0.82rem;
+      color: #fef3c7;
+      background: rgba(251, 191, 36, 0.12);
+      border-left: 3px solid var(--accent-amber);
+      padding: 6px 10px;
+      border-radius: 0 6px 6px 0;
+    }
+
+    .task-tip {
+      margin-top: 8px;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      background: rgba(30, 41, 59, 0.75);
+      border-left: 3px solid var(--accent-indigo);
+      padding: 6px 10px;
+      border-radius: 0 6px 6px 0;
+    }
+
+    .task-links-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      margin-top: 9px;
+    }
+
+    .map-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent-blue);
+      text-decoration: none;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      padding: 0;
+    }
+
+    .map-link:hover {
+      text-decoration: underline;
+    }
+
+    .reserve-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent-amber);
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      padding: 3px 10px;
+      border-radius: 999px;
+      text-decoration: none;
+      transition: all 0.18s ease;
+    }
+
+    .reserve-link:hover {
+      background: var(--accent-amber);
+      color: #0b1120;
+    }
+
+    .fly-pin-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent-emerald);
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      padding: 3px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.18s ease;
+    }
+
+    .fly-pin-btn:hover {
+      background: var(--accent-emerald);
+      color: #064e3b;
+    }
+
+    /* Extra Sections */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+
+    .info-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .info-panel h3 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .konbini-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .konbini-box {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .konbini-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .custom-add-form {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .custom-input {
+      flex: 1;
+      min-width: 200px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+
+    .custom-input:focus {
+      outline: none;
+      border-color: var(--accent-blue);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-indigo));
+      color: #0b1120;
+      border: none;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      font-family: inherit;
+      transition: opacity 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.9;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 0.82rem;
+      margin-top: 40px;
+    }
+
+    @media (max-width: 860px) {
+      .map-layout {
+        grid-template-columns: 1fr;
+      }
+      #tokyoMap {
+        height: 360px;
+      }
+      .map-sidebar {
+        height: 220px;
+      }
+      .quick-row {
+        grid-template-columns: 1fr 1fr;
+      }
+      .place-autocomplete-wrap {
+        grid-column: 1 / -1;
+      }
+      .quick-row button[type="submit"] {
+        grid-column: 1 / -1;
+      }
+      .firebase-drawer-row {
+        grid-template-columns: 1fr;
+      }
+      .inline-edit-panel {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .day-header, .day-under-bar, .timeline {
+        padding: 14px 16px;
+      }
+      .task-item {
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="snow-container" id="snowContainer"></div>
+
+  <!-- Sticky Header with Firebase Realtime Database Sync -->
+  <header class="top-bar">
+    <div class="container">
+      <div class="top-bar-inner">
+        <div class="brand">
+          <span>🗼 TOKYO 2026</span>
+          <span class="brand-badge">11–16 DEC</span>
+        </div>
+        <div class="nav-actions">
+          <button class="jump-add-btn" onclick="focusComposer('auto')">
+            🤖 AI เพิ่มที่เที่ยวใกล้กัน
+          </button>
+          <button class="jump-map-btn" onclick="document.getElementById('mapSection').scrollIntoView({behavior:'smooth'})">
+            🗺️ ดูแผนที่ปักหมุด
+          </button>
+          <button type="button" class="firebase-toggle-btn" id="firebaseToggleBtn">
+            <span class="status-dot" id="syncDot"></span>
+            <span id="syncText">🔥 เชื่อมต่อ Firebase (Local Saved)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Firebase Realtime Database Config & Sync Drawer -->
+      <div class="firebase-drawer" id="firebaseDrawer">
+        <div class="firebase-hint">
+          <span>🔥 <strong>Firebase Realtime Database Sync:</strong> วาง <code>databaseURL</code> ของโปรเจกต์ Firebase เพื่อซิงค์แผนเที่ยว ข้อมูลย้ายวัน ที่อยู่ และโน้ตขึ้นคลาวด์อัตโนมัติ</span>
+          <span id="firebaseLastSavedText" style="color: var(--accent-emerald);"></span>
+        </div>
+        <form class="firebase-drawer-row" id="firebaseConfigForm">
+          <input
+            type="url"
+            class="field-control"
+            id="firebaseDbUrlInput"
+            placeholder="https://your-project-id-default-rtdb.firebaseio.com"
+            required
+          />
+          <input
+            type="text"
+            class="field-control"
+            id="firebaseRoomInput"
+            placeholder="ชื่อห้องทริป เช่น tokyo_2026_family"
+            value="tokyo_2026_family"
+          />
+          <button type="submit" class="btn-primary">💾 บันทึก & ซิงค์ทันที</button>
+          <button type="button" class="btn-ghost" id="firebaseDisconnectBtn">ตัดการเชื่อมต่อ</button>
+        </form>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-tag">❄️ Winter Family Trip • Firebase Cloud Sync • Move Between Days • Edit Address & Notes</div>
+      <h1>แผนเที่ยวโตเกียว 11 – 16 ธันวาคม 2026</h1>
+      <p>
+        บันทึกข้อมูลลง <strong>Firebase Realtime Database</strong> อัตโนมัติ <strong>ย้ายรายการข้ามวันได้ทันที</strong> (เช่น ย้ายจาก Day 2 ไป Day 1) กด <strong>แก้ไขที่อยู่ / เพิ่มโน้ต</strong> ในแต่ละรายการ และ <strong>AI จับคู่วันที่ใกล้กันที่สุด</strong>
+      </p>
+    </section>
+
+    <!-- Progress Tracker -->
+    <section class="progress-card">
+      <div class="progress-header">
+        <div class="progress-title">✅ ความคืบหน้าทริป</div>
+        <div class="progress-stats" id="progressText">0 / 0 รายการ (0%)</div>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressBar"></div>
+      </div>
+    </section>
+
+    <!-- Interactive Map Section -->
+    <section class="map-section" id="mapSection">
+      <div class="map-header">
+        <h2>🗺️ แผนที่ปักหมุดสถานที่ & ร้านอาหารทั้งหมด (OpenStreetMap / Esri)</h2>
+        <div class="map-controls" id="mapFilterControls">
+          <button class="map-filter-btn active" data-map-day="all">ทั้งหมด</button>
+          <button class="map-filter-btn" data-map-day="hotel">🏨 โรงแรม & 7-11</button>
+          <button class="map-filter-btn" data-map-day="day1">Day 1</button>
+          <button class="map-filter-btn" data-map-day="day2">Day 2</button>
+          <button class="map-filter-btn" data-map-day="day3">Day 3</button>
+          <button class="map-filter-btn" data-map-day="day4">Day 4</button>
+          <button class="map-filter-btn" data-map-day="day5">Day 5</button>
+          <button class="map-filter-btn" data-map-day="day6">Day 6</button>
+        </div>
+      </div>
+
+      <div class="map-layout">
+        <div id="tokyoMap"></div>
+        <div class="map-sidebar">
+          <div class="map-sidebar-title">📍 รายชื่อหมุดบนแผนที่ (คลิกเพื่อซูม)</div>
+          <div id="mapPinList" style="display:flex; flex-direction:column; gap:7px;"></div>
+        </div>
+      </div>
+
+      <div class="map-legend">
+        <div class="legend-item"><span class="legend-swatch" style="background:#34d399;"></span> โรงแรม Toyoko Inn ตึก 1 & ตึก 2</div>
+        <div class="legend-item"><span class="legend-swatch" style="background:#fb923c;"></span> 7-Eleven / Lawson / FamilyMart</div>
+        <div class="legend-item"><span class="legend-swatch" style="background:#fb7185;"></span> มื้ออาหาร & บุฟเฟต์กลางวัน</div>
+        <div class="legend-item"><span class="legend-swatch" style="background:#818cf8;"></span> ที่เที่ยว & ไฟคริสต์มาส</div>
+        <div class="legend-item"><span class="legend-swatch" style="background:#fbbf24;"></span> ช้อปปิ้ง & ของฝาก</div>
+        <div class="legend-item"><span class="legend-swatch" style="background:#38bdf8;"></span> การเดินทาง / รถไฟ</div>
+      </div>
+    </section>
+
+    <!-- Hotel Room Switch Matrix -->
+    <section aria-label="Hotel Schedule">
+      <div class="hotel-grid">
+        <div class="hotel-night">
+          <div>
+            <div class="night-date">คืนที่ 1 • ศ. 11 ธ.ค.</div>
+            <div class="night-building">🏨 ตึก 2 (Building 2)</div>
+            <div class="night-note">Toyoko Inn Kita-guchi No.2</div>
+          </div>
+          <a class="night-reserve-link" href="https://www.toyoko-inn.com/eng/search/detail/00007/" target="_blank" rel="noopener">จองสาขา Kita-guchi No.2 ↗</a>
+        </div>
+        <div class="hotel-night switch-day">
+          <div>
+            <div class="night-date">คืนที่ 2 • ส. 12 ธ.ค.</div>
+            <div class="night-building">🔄 ย้ายไป ตึก 1 (Building 1)</div>
+            <div class="night-note">ฝากกระเป๋า 09:30 เช็กอิน 15:00</div>
+          </div>
+          <a class="night-reserve-link" href="https://www.toyoko-inn.com/eng/search/detail/00096/" target="_blank" rel="noopener">จองสาขา Kita-guchi No.1 ↗</a>
+        </div>
+        <div class="hotel-night switch-day">
+          <div>
+            <div class="night-date">คืนที่ 3 • อา. 13 ธ.ค.</div>
+            <div class="night-building">🔄 กลับ ตึก 2 (Building 2)</div>
+            <div class="night-note">เดินข้ามซอยนิดเดียว (1 นาที)</div>
+          </div>
+          <a class="night-reserve-link" href="https://www.toyoko-inn.com/eng/search/detail/00007/" target="_blank" rel="noopener">จองสาขา Kita-guchi No.2 ↗</a>
+        </div>
+        <div class="hotel-night">
+          <div>
+            <div class="night-date">คืนที่ 4 • จ. 14 ธ.ค.</div>
+            <div class="night-building">🏨 ตึก 2 (Building 2)</div>
+            <div class="night-note">พักต่อเนื่องไม่ต้องย้าย</div>
+          </div>
+          <a class="night-reserve-link" href="https://www.toyoko-inn.com/eng/search/detail/00007/" target="_blank" rel="noopener">จองสาขา Kita-guchi No.2 ↗</a>
+        </div>
+        <div class="hotel-night">
+          <div>
+            <div class="night-date">คืนที่ 5 • อ. 15 ธ.ค.</div>
+            <div class="night-building">🏨 ตึก 2 (Building 2)</div>
+            <div class="night-note">คืนสุดท้ายก่อนกลับ 16 ธ.ค.</div>
+          </div>
+          <a class="night-reserve-link" href="https://www.toyoko-inn.com/eng/search/detail/00007/" target="_blank" rel="noopener">จองสาขา Kita-guchi No.2 ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Easy + Complex Add Activity Composer with Proximity AI & Live Address Autocomplete -->
+    <section class="planner-composer" id="plannerComposer">
+      <div class="composer-top">
+        <h3>➕ เพิ่มกิจกรรม / ที่อยู่ • AI จับคู่วันที่อยู่ใกล้กันที่สุดให้อัตโนมัติ</h3>
+        <button type="button" class="advanced-toggle-btn" id="toggleAdvancedBtn">⚙️ รายละเอียดเพิ่มเติม (ค้นหาที่อยู่ / โน้ต / สิ่งที่ควรซื้อ / มื้ออาหาร)</button>
+      </div>
+
+      <form id="addPlanForm" autocomplete="off">
+        <div class="quick-row">
+          <select class="field-control" id="planDaySelect" aria-label="เลือกวันหรือให้ AI เลือก">
+            <option value="auto">🤖 AI เลือกวันที่ใกล้กัน</option>
+            <option value="day1">Day 1 (11 ธ.ค.)</option>
+            <option value="day2">Day 2 (12 ธ.ค.)</option>
+            <option value="day3">Day 3 (13 ธ.ค.)</option>
+            <option value="day4">Day 4 (14 ธ.ค.)</option>
+            <option value="day5">Day 5 (15 ธ.ค.)</option>
+            <option value="day6">Day 6 (16 ธ.ค.)</option>
+          </select>
+
+          <select class="field-control" id="planAreaSelect" aria-label="เลือกโซนหรือให้ AI ตรวจจับ">
+            <option value="auto">🧭 ตรวจจับโซนอัตโนมัติ</option>
+            <option value="Ikebukuro">Ikebukuro</option>
+            <option value="Shinjuku">Shinjuku</option>
+            <option value="Shibuya">Shibuya</option>
+            <option value="Roppongi">Roppongi</option>
+            <option value="Ueno & Asakusa">Ueno & Asakusa</option>
+            <option value="Ginza & Tokyo">Ginza & Tokyo</option>
+            <option value="Toyosu & Maihama">Toyosu & Maihama</option>
+          </select>
+
+          <select class="field-control" id="planCatSelect" aria-label="หมวดหมู่">
+            <option value="spot">🗼 สถานที่</option>
+            <option value="food">🍽️ อาหาร</option>
+            <option value="shop">🛍️ ช้อปปิ้ง</option>
+            <option value="transit">🚆 การเดินทาง</option>
+            <option value="hotel">🏨 โรงแรม</option>
+            <option value="konbini">🏪 Konbini</option>
+          </select>
+
+          <div class="place-autocomplete-wrap" id="placeAutocompleteWrap">
+            <div class="place-input-inner">
+              <input
+                type="text"
+                class="field-control"
+                id="planTitleInput"
+                placeholder="พิมพ์ชื่อสถานที่หรือที่อยู่ เช่น Shibuya Sky, 2-24-12 Shibuya, Senso-ji..."
+                required
+              />
+              <span class="matched-pill" id="matchedPlacePill">📍 ได้พิกัดแล้ว</span>
+            </div>
+            <div class="place-suggestions" id="placeSuggestions"></div>
+          </div>
+
+          <button type="submit" class="btn-primary">+ เพิ่มลงแผน</button>
+        </div>
+
+        <!-- Complex Mode: Expandable full details + Live Address Search -->
+        <div class="advanced-drawer" id="advancedDrawer">
+          <div class="field-group" style="grid-column: 1 / -1;">
+            <label class="field-label" for="planAddressInput">🏠 ค้นหาที่อยู่สำหรับ Google Maps (พิมพ์ชื่อถนน/เขต แล้วเลือกจากรายการป๊อปอัป)</label>
+            <div class="place-autocomplete-wrap" id="addressAutocompleteWrap">
+              <input type="text" class="field-control" id="planAddressInput" placeholder="พิมพ์ที่อยู่ เช่น 2-24-12 Shibuya, Roppongi 6-10-1, Asakusa..." />
+              <div class="place-suggestions" id="addressSuggestions"></div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="planNoteInput">🗒️ โน้ตส่วนตัวสำหรับจุดนี้ (Personal Note)</label>
+            <input type="text" class="field-control" id="planNoteInput" placeholder="เช่น จองรอบ 17:00 ไว้แล้ว, นัดเจอกันหน้าทางออก..." />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="planBuyInput">🛍️ สิ่งที่ควรซื้อที่นี่ (What to Buy)</label>
+            <input type="text" class="field-control" id="planBuyInput" placeholder="เช่น Tokyo Banana, เสื้อกันหนาว Heattech, บัตร Suica..." />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="planMealSlotSelect">🍽️ ช่วงมื้ออาหาร (ถ้าเป็นมื้ออาหาร)</label>
+            <select class="field-control" id="planMealSlotSelect">
+              <option value="">— ไม่ใช่มื้ออาหารหลัก —</option>
+              <option value="breakfast">🌅 มื้อเช้า (Breakfast)</option>
+              <option value="lunch_buffet">🍱 มื้อกลางวัน • บุฟเฟต์ (Lunch Buffet)</option>
+              <option value="dinner">🌙 มื้อเย็น (Dinner)</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="planTimeInput">🕒 เวลา / ช่วงเวลา</label>
+            <input type="text" class="field-control" id="planTimeInput" placeholder="เช่น 12:00 (บุฟเฟต์) หรือ 16:00" />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="planCostInput">💴 งบประมาณ / ค่าใช้จ่าย (ถ้ามี)</label>
+            <input type="text" class="field-control" id="planCostInput" placeholder="เช่น ¥2,800 / คน หรือ ฟรี" />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="planReserveInput">🎟️ ลิงก์จองออนไลน์ / เว็บไซต์สาขา</label>
+            <input type="url" class="field-control" id="planReserveInput" placeholder="https://..." />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="planCoordsInput">📍 พิกัดแผนที่ (อัปเดตอัตโนมัติเมื่อเลือกสถานที่/ที่อยู่)</label>
+            <input type="text" class="field-control" id="planCoordsInput" placeholder="35.xxxx, 139.xxxx" />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="planDescInput">📝 รายละเอียด / วิธีเดินทาง</label>
+            <input type="text" class="field-control" id="planDescInput" placeholder="เช่น เดินจากสถานี 4 นาที..." />
+          </div>
+
+          <div class="field-group" style="grid-column: 1 / -1;">
+            <label class="field-label" for="planTipInput">💡 ทิปส์เพิ่มเติม / ข้อควรระวัง</label>
+            <input type="text" class="field-control" id="planTipInput" placeholder="เช่น ควรไปก่อน 17:30 เพื่อเลี่ยงคิวยาว" />
+          </div>
+
+          <div class="smart-parse-hint">
+            💡 <strong>ย้ายวัน & แก้ไขได้ทุกเมื่อ:</strong> บนการ์ดแต่ละรายการสามารถเลือก <strong>ย้ายวัน (Day 1–6)</strong> หรือกด <strong>✏️ แก้ไขที่อยู่ / โน้ต</strong> ได้ทันที และข้อมูลจะซิงค์เข้า Firebase อัตโนมัติ
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- Filters & Controls -->
+    <section class="controls-bar">
+      <div class="filter-tabs" id="filterTabs">
+        <button class="tab-btn active" data-filter="all">ทั้งหมด (All Days)</button>
+        <button class="tab-btn" data-filter="day1">Day 1 (11 ธ.ค.)</button>
+        <button class="tab-btn" data-filter="day2">Day 2 (12 ธ.ค.)</button>
+        <button class="tab-btn" data-filter="day3">Day 3 (13 ธ.ค.)</button>
+        <button class="tab-btn" data-filter="day4">Day 4 (14 ธ.ค.)</button>
+        <button class="tab-btn" data-filter="day5">Day 5 (15 ธ.ค.)</button>
+        <button class="tab-btn" data-filter="day6">Day 6 (16 ธ.ค.)</button>
+        <button class="tab-btn" data-filter="buffet">🍱 บุฟเฟต์มื้อกลางวัน</button>
+        <button class="tab-btn" data-filter="buy">🛍️ สิ่งที่ควรซื้อ</button>
+      </div>
+      <div class="action-btns">
+        <button class="btn-ghost" id="hideCompletedBtn">👁️ ซ่อนที่ติ๊กแล้ว</button>
+        <button class="btn-ghost" id="resetCheckedBtn">↺ ล้างการติ๊กถูก</button>
+        <button class="btn-ghost" id="restoreDefaultBtn">🔄 คืนค่าแผนเริ่มต้น</button>
+      </div>
+    </section>
+
+    <!-- Itinerary Container -->
+    <div id="itineraryRoot"></div>
+
+    <!-- Shopping / What to Buy Guide + Flex Weather & Konbini Guide -->
+    <section class="grid-2">
+      <div class="info-panel">
+        <h3>🛍️ คู่มือสิ่งที่ควรซื้อในโตเกียว (What to Buy Guide)</h3>
+        <div class="konbini-list">
+          <div class="konbini-box">
+            <div class="konbini-name">
+              <span>🚆 บัตรเดินทาง & ซิม (ซื้อวันแรกที่สนามบิน/สถานี)</span>
+              <span class="cat-tag cat-transit">Day 1</span>
+            </div>
+            <div class="task-desc"><strong>Welcome Suica / Pasmo</strong> สำหรับแตะขึ้นรถไฟและจ่ายร้านสะดวกซื้อ, ถุงร้อน <strong>Kairo (カイロ)</strong> แบบแปะ/กำมือสำหรับกันหนาวเดือนธันวาคม</div>
+          </div>
+          <div class="konbini-box">
+            <div class="konbini-name">
+              <span>🧥 เสื้อผ้ากันหนาว & ของใช้เด็ก/ครอบครัว</span>
+              <span class="cat-tag cat-shop">Ikebukuro</span>
+            </div>
+            <div class="task-desc"><strong>Nishimatsuya:</strong> เสื้อกันหนาว ถุงเท้าหนา ถุงมือเด็ก • <strong>Uniqlo / GU Sunshine City:</strong> เสื้อ Heattech Extra Warm, เสื้อขนเป็ด Ultra Light Down</div>
+          </div>
+          <div class="konbini-box">
+            <div class="konbini-name">
+              <span>🍫 ขนมของฝากยอดฮิต & ยา/สกินแคร์ (Tax-Free)</span>
+              <span class="cat-tag cat-shop">Don Quijote / Costco</span>
+            </div>
+            <div class="task-desc"><strong>ขนม:</strong> Tokyo Banana, Royce Nama Chocolate, Shiroi Koibito, KitKat ชาเขียว, Pocky รสพิเศษ • <strong>ยา/ความงาม:</strong> แผ่นแปะแก้ปวดขา Roihi-Tsuboko, วิตามิน DHC, ลิปมัน DHC, มาส์กหน้า LuLuLun</div>
+          </div>
+          <div class="konbini-box">
+            <div class="konbini-name">📝 ลิสต์ของที่ต้องซื้อ & โน้ตของครอบครัว (ซิงค์ Firebase)</div>
+            <form class="custom-add-form" id="customNoteForm">
+              <input type="text" class="custom-input" id="customNoteInput" placeholder="เช่น ซื้อขนม Tokyo Banana 2 กล่อง, ถุงมือเด็ก..." required />
+              <button type="submit" class="btn-primary">+ เพิ่ม</button>
+            </form>
+            <div id="customNotesList" style="margin-top: 12px; display: flex; flex-direction: column; gap: 8px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-panel">
+        <h3>🏪 คู่มือ Konbini & แผนสำรองวันอากาศดี</h3>
+        <div class="konbini-list">
+          <div class="konbini-box">
+            <div class="konbini-name">
+              <span>🟢 7-Eleven Ikebukuro 2-Chome (เดิน 1 นาที)</span>
+              <span class="cat-tag cat-konbini">สิ่งที่ควรซื้อ</span>
+            </div>
+            <div class="task-desc">สมูทตี้ผลไม้ปั่นสดในตู้แช่, แซนด์วิชไข่ต้ม (Tamago Sando), ไก่ทอด Nanachiki, กดเงินตู้ Seven Bank และเติมบัตร Suica</div>
+          </div>
+          <div class="konbini-box">
+            <div class="konbini-name">
+              <span>🔵 Lawson & 🟩 FamilyMart (เดิน 2 นาที)</span>
+              <span class="cat-tag cat-konbini">สิ่งที่ควรซื้อ</span>
+            </div>
+            <div class="task-desc"><strong>Lawson:</strong> ไก่ทอด Karaage-kun, โรลเค้ก Uchi Café • <strong>FamilyMart:</strong> ไก่ทอด Famichiki, ถุงเท้าลายเส้นสี</div>
+          </div>
+          <div class="konbini-box">
+            <div class="konbini-name">🎢 Tokyo DisneySea (สลับแทน Day 4 หรือ Day 5)</div>
+            <div class="task-desc">เช็กแอป <strong>Weathernews.jp</strong> หากฟ้าใส สามารถนั่งรถไฟไป Maihama (45 นาที) — ควรซื้อที่คาดผม Duffy & Friends และป๊อปคอร์นถังลิมิเต็ด</div>
+          </div>
+          <div class="konbini-box">
+            <div class="konbini-name">🎿 เล่นสกี Gala Yuzawa (สลับแทน Day 3 หรือ Day 4)</div>
+            <div class="task-desc">นั่ง Shinkansen จาก Ueno/Tokyo 75 นาทีถึงลานสกีหน้าสถานี</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Tokyo Family Trip Planner (Dec 11–16, 2026) • Firebase Realtime Database Sync • Move Between Days • Edit Address & Notes
+    </footer>
+  </main>
+
+  <!-- Leaflet JS (No API Key Required) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+  <!-- Firebase Realtime Database CDN Module Bridge -->
+  <script type="module">
+    import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getDatabase, ref, set, onValue, off } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
+
+    let fbApp = null;
+    let fbDb = null;
+    let fbRef = null;
+    let isApplyingRemote = false;
+
+    window.firebaseSyncBridge = {
+      isConnected: false,
+      connect(databaseURL, roomName = "tokyo_2026_family", onRemoteUpdate, onStatusChange) {
+        try {
+          if (!databaseURL || !/^https:\/\/.+\.(firebaseio\.com|firebasedatabase\.app)\/?$/i.test(databaseURL.trim())) {
+            onStatusChange("error", "รูปแบบ databaseURL ไม่ถูกต้อง");
+            return false;
+          }
+
+          if (fbRef) {
+            off(fbRef);
+            fbRef = null;
+          }
+
+          const existing = getApps();
+          const cleanUrl = databaseURL.trim().replace(/\/+$/, "");
+          const safeRoom = (roomName || "tokyo_2026_family").replace(/[^a-zA-Z0-9_-]/g, "_");
+
+          const initAndListen = () => {
+            fbApp = initializeApp({ databaseURL: cleanUrl }, "tokyoTripSyncApp");
+            fbDb = getDatabase(fbApp);
+            fbRef = ref(fbDb, `trips/${safeRoom}`);
+            this.isConnected = true;
+            onStatusChange("connecting", "กำลังเชื่อมต่อ Firebase...");
+
+            onValue(
+              fbRef,
+              (snapshot) => {
+                const val = snapshot.val();
+                if (val && typeof val === "object") {
+                  isApplyingRemote = true;
+                  try {
+                    onRemoteUpdate(val);
+                  } finally {
+                    isApplyingRemote = false;
+                  }
+                }
+                const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+                onStatusChange("connected", `ซิงค์ Firebase แล้ว (${now})`);
+              },
+              (err) => {
+                this.isConnected = false;
+                onStatusChange("error", `Firebase Error: ${err.message}`);
+              }
+            );
+          };
+
+          if (existing.length > 0) {
+            Promise.all(existing.map((a) => deleteApp(a))).then(initAndListen);
+          } else {
+            initAndListen();
+          }
+          return true;
+        } catch (err) {
+          this.isConnected = false;
+          onStatusChange("error", `เชื่อมต่อไม่สำเร็จ: ${err.message}`);
+          return false;
+        }
+      },
+
+      async pushState(stateObj, onStatusChange) {
+        if (!this.isConnected || !fbRef || isApplyingRemote) return;
+        try {
+          const payload = JSON.parse(JSON.stringify({
+            ...stateObj,
+            updatedAt: Date.now()
+          }));
+          await set(fbRef, payload);
+          const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+          if (onStatusChange) onStatusChange("connected", `บันทึกขึ้น Firebase แล้ว (${now})`);
+        } catch (err) {
+          if (onStatusChange) onStatusChange("error", `บันทึก Firebase ไม่สำเร็จ: ${err.message}`);
+        }
+      },
+
+      disconnect(onStatusChange) {
+        if (fbRef) {
+          off(fbRef);
+          fbRef = null;
+        }
+        this.isConnected = false;
+        if (onStatusChange) onStatusChange("local", "🔥 เชื่อมต่อ Firebase (Local Saved)");
+      }
+    };
+
+    window.dispatchEvent(new Event("firebaseBridgeReady"));
+  </script>
+
+  <script>
+    // Snowfall effect
+    (function createSnow() {
+      const container = document.getElementById('snowContainer');
+      const flakes = ['❄', '❅', '•'];
+      for (let i = 0; i < 24; i++) {
+        const el = document.createElement('div');
+        el.className = 'snowflake';
+        el.textContent = flakes[i % flakes.length];
+        el.style.left = Math.random() * 100 + '%';
+        el.style.animationDuration = (8 + Math.random() * 10) + 's';
+        el.style.animationDelay = (Math.random() * 8) + 's';
+        el.style.fontSize = (0.7 + Math.random() * 0.8) + 'rem';
+        container.appendChild(el);
+      }
+    })();
+
+    const DEFAULT_HOTEL_ORIGIN = 'Toyoko Inn Tokyo Ikebukuro Kita-guchi No.2, 2-51-2 Ikebukuro, Toshima-ku, Tokyo, Japan';
+
+    // Curated Tokyo Place & Street Address Directory
+    const curatedTokyoPlaces = [
+      { name: 'Shibuya Sky', address: '2-24-12 Shibuya, Shibuya-ku, Tokyo 150-6145, Japan', sub: '2-24-12 Shibuya, Shibuya-ku, Tokyo', lat: 35.6584, lng: 139.7022, cat: 'spot', area: 'Shibuya', whatToBuy: 'ของที่ระลึก Shibuya Sky และขนมลิมิเต็ดชั้น 1 Shibuya Scramble Square' },
+      { name: 'Shibuya Crossing & Hachiko', address: '2-2-1 Dogenzaka, Shibuya-ku, Tokyo 150-0043, Japan', sub: '2-2-1 Dogenzaka, Shibuya-ku, Tokyo', lat: 35.6595, lng: 139.7004, cat: 'spot', area: 'Shibuya', whatToBuy: 'เสื้อผ้าสตรีทแวร์ & ของฝากฮาจิโกะที่ Shibuya109 / MEGA Don Quijote Shibuya' },
+      { name: 'Meiji Jingu Shrine & Harajuku', address: '1-1 Yoyogikamizonocho, Shibuya-ku, Tokyo 151-8557, Japan', sub: '1-1 Yoyogikamizonocho, Shibuya-ku, Tokyo', lat: 35.6764, lng: 139.6993, cat: 'spot', area: 'Shibuya', whatToBuy: 'เครื่องรางศาลเจ้าเมจิ และเครป/ขนมย่าน Takeshita Street' },
+      { name: 'Senso-ji Temple & Nakamise Street', address: '2-3-1 Asakusa, Taito-ku, Tokyo 111-0032, Japan', sub: '2-3-1 Asakusa, Taito-ku, Tokyo', lat: 35.7148, lng: 139.7967, cat: 'spot', area: 'Ueno & Asakusa', whatToBuy: 'ขนม Ningyo-yaki ไส้ถั่วแดง, เซมเบ้ปิ้งสด, เครื่องรางวัดอาซากุสะ และพัดญี่ปุ่น' },
+      { name: 'Tokyo Skytree & Solamachi', address: '1-1-2 Oshiage, Sumida-ku, Tokyo 131-0045, Japan', sub: '1-1-2 Oshiage, Sumida-ku, Tokyo', lat: 35.7101, lng: 139.8107, cat: 'spot', area: 'Ueno & Asakusa', whatToBuy: 'ของที่ระลึกโตเกียวสกายทรี, Tokyo Banana ลายสกายทรี และสินค้าคาแรกเตอร์ใน Solamachi' },
+      { name: 'Ueno Park & Ameyoko Market', address: '5-20 Uenokoen, Taito-ku, Tokyo 110-0007, Japan', sub: '5-20 Uenokoen, Taito-ku, Tokyo', lat: 35.7148, lng: 139.7732, cat: 'shop', area: 'Ueno & Asakusa', whatToBuy: 'ขนมญี่ปุ่นราคาส่ง, ชาเขียวมัทฉะ, ผลไม้สด และรองเท้าผ้าใบย่าน Ameyoko' },
+      { name: 'Akihabara Electric Town', address: '1-15 Sotokanda, Chiyoda-ku, Tokyo 101-0021, Japan', sub: '1-15 Sotokanda, Chiyoda-ku, Tokyo', lat: 35.6984, lng: 139.7731, cat: 'shop', area: 'Ueno & Asakusa', whatToBuy: 'ฟิกเกอร์ การ์ดเกม กาชาปอง และอุปกรณ์อิเล็กทรอนิกส์ปลอดภาษีที่ Yodobashi Akiba' },
+      { name: 'Tokyo Tower', address: '4-2-8 Shibakoen, Minato-ku, Tokyo 105-0011, Japan', sub: '4-2-8 Shibakoen, Minato-ku, Tokyo', lat: 35.6586, lng: 139.7454, cat: 'spot', area: 'Roppongi', whatToBuy: 'โมเดล Tokyo Tower และขนมของฝากในอาคาร FootTown' },
+      { name: 'Roppongi Hills & Keyakizaka', address: '6-10-1 Roppongi, Minato-ku, Tokyo 106-6108, Japan', sub: '6-10-1 Roppongi, Minato-ku, Tokyo', lat: 35.6604, lng: 139.7292, cat: 'spot', area: 'Roppongi', whatToBuy: 'ช็อกโกแลต & ขนมพรีเมียมช่วงเทศกาลคริสต์มาสใน Roppongi Hills' },
+      { name: 'teamLab Borderless Azabudai Hills', address: '1-2-4 Azabudai, Minato-ku, Tokyo 106-0041, Japan', sub: '1-2-4 Azabudai, Minato-ku, Tokyo', lat: 35.6606, lng: 139.7417, cat: 'spot', area: 'Roppongi', whatToBuy: 'เบเกอรี่และขนมฝรั่งเศสใน Azabudai Hills Market' },
+      { name: 'Ginza Six & Chuo-dori', address: '6-10-1 Ginza, Chuo-ku, Tokyo 104-0061, Japan', sub: '6-10-1 Ginza, Chuo-ku, Tokyo', lat: 35.6696, lng: 139.7640, cat: 'shop', area: 'Ginza & Tokyo', whatToBuy: 'ขนมญี่ปุ่นพรีเมียมชั้น B2 Ginza Six, Uniqlo Flagship 12 ชั้น และเครื่องเขียน Itoya' },
+      { name: 'Tokyo Station Character Street', address: '1-9-1 Marunouchi, Chiyoda-ku, Tokyo 100-0005, Japan', sub: '1-9-1 Marunouchi, Chiyoda-ku, Tokyo', lat: 35.6812, lng: 139.7671, cat: 'shop', area: 'Ginza & Tokyo', whatToBuy: 'ขนมของฝากโตเกียวตัวท็อป (NewYork Perfect Cheese, Tokyo Banana) และสินค้า Pokemon/Ghibli' },
+      { name: 'teamLab Planets TOKYO', address: '6-1-16 Toyosu, Koto-ku, Tokyo 135-0061, Japan', sub: '6-1-16 Toyosu, Koto-ku, Tokyo', lat: 35.6491, lng: 139.7898, cat: 'spot', area: 'Toyosu & Maihama', whatToBuy: 'ราเมนวีแกนและของที่ระลึก teamLab Toyosu' },
+      { name: 'Tokyo DisneySea', address: '1-13 Maihama, Urayasu, Chiba 279-8511, Japan', sub: '1-13 Maihama, Urayasu, Chiba', lat: 35.6267, lng: 139.8851, cat: 'spot', area: 'Toyosu & Maihama', whatToBuy: 'ตุ๊กตา Duffy & Friends, ที่คาดผม และถังป๊อปคอร์นลิมิเต็ด' },
+      { name: 'Shinjuku Gyoen & Shinjuku Station', address: '3-38-1 Shinjuku, Shinjuku-ku, Tokyo 160-0022, Japan', sub: '3-38-1 Shinjuku, Shinjuku-ku, Tokyo', lat: 35.6896, lng: 139.7006, cat: 'spot', area: 'Shinjuku', whatToBuy: 'กล้อง/แกดเจ็ตที่ Yodobashi Shinjuku และขนมใต้ดินห้าง Isetan Shinjuku' },
+      { name: 'Don Quijote Ikebukuro East Exit', address: '1-43-12 Minami-Ikebukuro, Toshima-ku, Tokyo 171-0022, Japan', sub: '1-43-12 Minami-Ikebukuro, Toshima-ku, Tokyo', lat: 35.7294, lng: 139.7135, cat: 'shop', area: 'Ikebukuro', whatToBuy: 'ขนม KitKat, คอลลาเจน/วิตามิน, แผ่นแปะแก้ปวดขา และของฝากปลอดภาษี 24 ชม.' },
+      { name: 'Sunshine City Lunch Buffet', address: '3-1 Higashi-Ikebukuro, Toshima-ku, Tokyo 170-8630, Japan', sub: '3-1 Higashi-Ikebukuro, Toshima-ku, Tokyo', lat: 35.7295, lng: 139.7191, cat: 'food', mealSlot: 'lunch_buffet', area: 'Ikebukuro', whatToBuy: 'สินค้า Pokemon Center Mega Tokyo และเสื้อกันหนาว Uniqlo' },
+      { name: 'Shinjuku Prince Hotel Lunch Buffet', address: '1-30-1 Kabukicho, Shinjuku-ku, Tokyo 160-8487, Japan', sub: '1-30-1 Kabukicho, Shinjuku-ku, Tokyo', lat: 35.6947, lng: 139.7014, cat: 'food', mealSlot: 'lunch_buffet', area: 'Shinjuku', whatToBuy: 'ขนมของฝากญี่ปุ่นที่ Don Quijote Shinjuku Kabukicho ใกล้โรงแรม' },
+      { name: 'Shibuya Hikarie Lunch Buffet', address: '2-21-1 Shibuya, Shibuya-ku, Tokyo 150-8510, Japan', sub: '2-21-1 Shibuya, Shibuya-ku, Tokyo', lat: 35.6590, lng: 139.7035, cat: 'food', mealSlot: 'lunch_buffet', area: 'Shibuya', whatToBuy: 'เบเกอรี่และขนมฝรั่งเศสชั้น B2 Shibuya Hikarie' },
+      { name: 'Asakusa View Hotel Lunch Buffet', address: '3-17-1 Nishiasakusa, Taito-ku, Tokyo 111-8765, Japan', sub: '3-17-1 Nishiasakusa, Taito-ku, Tokyo', lat: 35.7165, lng: 139.7918, cat: 'food', mealSlot: 'lunch_buffet', area: 'Ueno & Asakusa', whatToBuy: 'ขนมญี่ปุ่นโบราณและของฝากย่านอาซากุสะ' }
+    ];
+
+    // Default Map Pins
+    const defaultMapLocations = [
+      {
+        id: 'hotel2',
+        name: 'Toyoko Inn Tokyo Ikebukuro Kita-guchi No.2',
+        address: '2-51-2 Ikebukuro, Toshima-ku, Tokyo 171-0014, Japan',
+        group: 'hotel',
+        day: 'hotel',
+        color: '#34d399',
+        label: 'H2',
+        lat: 35.7327,
+        lng: 139.7082,
+        note: 'ฐานหลักคืนที่ 1, 3, 4, 5',
+        reserveUrl: 'https://www.toyoko-inn.com/eng/search/detail/00007/',
+        reserveLabel: 'จอง Toyoko Inn Kita-guchi No.2 ↗'
+      },
+      {
+        id: 'hotel1',
+        name: 'Toyoko Inn Tokyo Ikebukuro Kita-guchi No.1',
+        address: '2-5-11 Ikebukuro, Toshima-ku, Tokyo 171-0014, Japan',
+        group: 'hotel',
+        day: 'hotel',
+        color: '#34d399',
+        label: 'H1',
+        lat: 35.7321,
+        lng: 139.7088,
+        note: 'คืนที่ 2 (12 ธ.ค.) เดินใกล้กันมาก',
+        reserveUrl: 'https://www.toyoko-inn.com/eng/search/detail/00096/',
+        reserveLabel: 'จอง Toyoko Inn Kita-guchi No.1 ↗'
+      },
+      {
+        id: '7eleven_ike',
+        name: '7-Eleven Ikebukuro 2-Chome',
+        address: '2-46-3 Ikebukuro, Toshima-ku, Tokyo 171-0014, Japan',
+        group: 'hotel',
+        day: 'hotel',
+        color: '#fb923c',
+        label: '7',
+        lat: 35.7324,
+        lng: 139.7076,
+        note: 'เปิด 24 ชม. ใกล้โรงแรม'
+      },
+      {
+        id: 'sunshine',
+        name: 'Sunshine City',
+        address: '3-1 Higashi-Ikebukuro, Toshima-ku, Tokyo 170-8630, Japan',
+        group: 'day1',
+        day: 'day1',
+        color: '#818cf8',
+        label: '1',
+        lat: 35.7295,
+        lng: 139.7191,
+        note: 'เดินเล่น ช้อปปิ้ง และบุฟเฟต์กลางวัน'
+      },
+      {
+        id: 'sushiro_ike',
+        name: 'Sushiro Ikebukuro East Exit',
+        address: '1-15-9 Higashi-Ikebukuro, Toshima-ku, Tokyo 170-0013, Japan',
+        group: 'day1',
+        day: 'day1',
+        color: '#fb7185',
+        label: '🍽',
+        lat: 35.7298,
+        lng: 139.7124,
+        note: 'มื้อเย็นซูชิสายพาน'
+      },
+      {
+        id: 'rikimaru',
+        name: 'Yakiniku Rikimaru Ikebukuro',
+        address: '1-34-5 Higashi-Ikebukuro, Toshima-ku, Tokyo 170-0013, Japan',
+        group: 'day2',
+        day: 'day2',
+        color: '#fb7185',
+        label: '🍽',
+        lat: 35.7302,
+        lng: 139.7136,
+        note: 'ปิ้งย่างยากินิกุ (มื้อเย็น / บุฟเฟต์)'
+      },
+      {
+        id: 'nishimatsuya',
+        name: 'Nishimatsuya Ikebukuro',
+        address: '2-65-18 Ikebukuro, Toshima-ku, Tokyo 171-0014, Japan',
+        group: 'day2',
+        day: 'day2',
+        color: '#fbbf24',
+        label: '🛍',
+        lat: 35.7345,
+        lng: 139.7065,
+        note: 'ช้อปปิ้งเสื้อผ้าและของใช้'
+      },
+      {
+        id: 'kura_sushi',
+        name: 'Kura Sushi Ikebukuro Sunshine 60 Street',
+        address: '1-20-9 Higashi-Ikebukuro, Toshima-ku, Tokyo 170-0013, Japan',
+        group: 'day3',
+        day: 'day3',
+        color: '#fb7185',
+        label: '🍱',
+        lat: 35.7289,
+        lng: 139.7118,
+        note: 'มื้อเย็นซูชิสายพาน'
+      },
+      {
+        id: 'roppongi_xmas',
+        name: 'Roppongi Hills',
+        address: '6-10-1 Roppongi, Minato-ku, Tokyo 106-6108, Japan',
+        group: 'day3',
+        day: 'day3',
+        color: '#818cf8',
+        label: '✨',
+        lat: 35.6604,
+        lng: 139.7292,
+        note: 'ไฟคริสต์มาสและวิวโตเกียวทาวเวอร์'
+      },
+      {
+        id: 'shibuya_hikarie',
+        name: 'Shibuya Hikarie',
+        address: '2-21-1 Shibuya, Shibuya-ku, Tokyo 150-8510, Japan',
+        group: 'day4',
+        day: 'day4',
+        color: '#fb7185',
+        label: '🍱',
+        lat: 35.6590,
+        lng: 139.7035,
+        note: 'บุฟเฟต์มื้อกลางวัน & เดินเล่น Shibuya'
+      },
+      {
+        id: 'hama_sushi',
+        name: 'Hama-Sushi Ikebukuro',
+        address: '1-29-1 Minami-Ikebukuro, Toshima-ku, Tokyo 171-0022, Japan',
+        group: 'day4',
+        day: 'day4',
+        color: '#fb7185',
+        label: '🍽',
+        lat: 35.7310,
+        lng: 139.7105,
+        note: 'มื้อเย็นย่าน Ikebukuro'
+      },
+      {
+        id: 'motomura',
+        name: 'Gyukatsu Motomura Shinjuku Honten',
+        address: '3-32-2 Shinjuku, Shinjuku-ku, Tokyo 160-0022, Japan',
+        group: 'day5',
+        day: 'day5',
+        color: '#fb7185',
+        label: '🍱',
+        lat: 35.6909,
+        lng: 139.7003,
+        note: 'สายกิน Shinjuku',
+        reserveUrl: 'https://www.tablecheck.com/en/shops/gyukatsu-motomura-nishishinjuku/reserve',
+        reserveLabel: 'จอง Gyukatsu Motomura ↗'
+      },
+      {
+        id: 'afuri',
+        name: 'AFURI Shinjuku Lumine',
+        address: '1-1-5 Nishi-Shinjuku, Shinjuku-ku, Tokyo 160-0023, Japan',
+        group: 'day5',
+        day: 'day5',
+        color: '#fb7185',
+        label: '🍽',
+        lat: 35.6915,
+        lng: 139.6995,
+        note: 'มื้อเย็นราเมนยูซุ Shinjuku'
+      },
+      {
+        id: 'costco_tokyo',
+        name: 'Costco Wholesale Shinmisato Warehouse',
+        address: '2-337-1 Shinmisato, Misato, Saitama 341-0009, Japan',
+        group: 'day6',
+        day: 'day6',
+        color: '#fbbf24',
+        label: '🛒',
+        lat: 35.8872,
+        lng: 139.8655,
+        note: 'ช้อปของฝากและบุฟเฟต์ฟู้ดคอร์ทกลางวัน'
+      }
+    ];
+
+    // Default Itinerary Days
+    const defaultItineraryDays = [
+      {
+        id: 'day1',
+        title: 'Day 1 • ศุกร์ 11 ธ.ค. 2026 — ถึงโตเกียว & เดินเล่นอิเคะบุคุโระ',
+        subtitle: 'โซน Ikebukuro • ครบ 3 มื้อ (เช้า • บุฟเฟต์กลางวัน • เย็น) & เช็กอินตึก 2',
+        hotelBadge: 'พัก ตึก 2',
+        areaBadge: 'Ikebukuro',
+        tasks: [
+          {
+            id: 'd1_m1',
+            time: '08:30',
+            cat: 'food',
+            mealSlot: 'breakfast',
+            area: 'Ikebukuro',
+            address: '2-46-3 Ikebukuro, Toshima-ku, Tokyo 171-0014, Japan',
+            title: 'มื้อเช้า: แซนด์วิช กาแฟร้อน & ผลไม้สด (7-Eleven / สถานี)',
+            desc: 'เติมพลังมื้อเช้าแบบไว ๆ ก่อนเริ่มเดินเที่ยวและเช็กอิน',
+            whatToBuy: 'บัตร Welcome Suica/IC, ถุงร้อน Kairo กันหนาว และสมูทตี้ผลไม้ปั่น 7-Eleven',
+            pinId: '7eleven_ike'
+          },
+          {
+            id: 'd1_1',
+            time: '10:30',
+            cat: 'hotel',
+            area: 'Ikebukuro',
+            address: '2-51-2 Ikebukuro, Toshima-ku, Tokyo 171-0014, Japan',
+            title: 'เช็กอิน Toyoko Inn Ikebukuro Kita-guchi No.2 (ตึก 2)',
+            desc: 'ฝากกระเป๋า / เช็กอิน และเช็กเส้นทางเดินรอบสถานี',
+            pinId: 'hotel2'
+          },
+          {
+            id: 'd1_m2',
+            time: '12:00',
+            cat: 'food',
+            mealSlot: 'lunch_buffet',
+            isBuffet: true,
+            area: 'Ikebukuro',
+            address: '3-1 Higashi-Ikebukuro, Toshima-ku, Tokyo 170-8630, Japan',
+            title: 'มื้อกลางวัน (บุฟเฟต์): บุฟเฟต์นานาชาติ & ของหวานที่ Sunshine City',
+            desc: 'อิ่มไม่อั้นช่วงเที่ยงในย่าน Ikebukuro เติมพลังก่อนเดินช้อปปิ้งช่วงบ่าย',
+            pinId: 'sunshine'
+          },
+          {
+            id: 'd1_2',
+            time: '15:00',
+            cat: 'spot',
+            area: 'Ikebukuro',
+            address: '3-1 Higashi-Ikebukuro, Toshima-ku, Tokyo 170-8630, Japan',
+            title: 'เดินเล่น Sunshine City Ikebukuro',
+            desc: 'เดินย่อย ชมบรรยากาศไฟหน้าหนาวและร้านค้าในห้าง',
+            whatToBuy: 'เสื้อกันหนาว Heattech ที่ Uniqlo, สินค้า Pokemon Center Mega Tokyo และขนมญี่ปุ่น',
+            pinId: 'sunshine'
+          },
+          {
+            id: 'd1_m3',
+            time: '18:30',
+            cat: 'food',
+            mealSlot: 'dinner',
+            area: 'Ikebukuro',
+            address: '1-15-9 Higashi-Ikebukuro, Toshima-ku, Tokyo 170-0013, Japan',
+            title: 'มื้อเย็น: Sushiro Ikebukuro East Exit',
+            desc: 'เลือกเมนูซูชิ แซลมอน ของทอด และของหวานปิดท้ายวันแรก',
+            pinId: 'sushiro_ike'
+          }
+        ]
+      },
+      {
+        id: 'day2',
+        title: 'Day 2 • เสาร์ 12 ธ.ค. 2026 — สลับตึกโรงแรม & ช้อปปิ้ง Ikebukuro',
+        subtitle: 'โซน Ikebukuro • ครบ 3 มื้อ (เช้า • บุฟเฟต์กลางวัน • เย็น) & ย้ายไปตึก 1',
+        hotelBadge: 'ย้ายไป ตึก 1',
+        warnBadge: 'Switch Building',
+        areaBadge: 'Ikebukuro',
+        tasks: [
+          {
+            id: 'd2_m1',
+            time: '08:00',
+            cat: 'food',
+            mealSlot: 'breakfast',
+            area: 'Ikebukuro',
+            address: '2-51-2 Ikebukuro, Toshima-ku, Tokyo 171-0014, Japan',
+            title: 'มื้อเช้า: อาหารเช้าที่ Toyoko Inn / คาเฟ่ใกล้สถานี',
+            desc: 'ทานมื้อเช้าก่อนแพ็กของย้ายไปตึก 1',
+            pinId: 'hotel2'
+          },
+          {
+            id: 'd2_1',
+            time: '09:30',
+            cat: 'hotel',
+            area: 'Ikebukuro',
+            address: '2-5-11 Ikebukuro, Toshima-ku, Tokyo 171-0014, Japan',
+            title: 'ฝากกระเป๋าและเตรียมย้ายไป ตึก 1 (Building 1)',
+            desc: 'เช็กอินตึก 1 ช่วงบ่าย (15:00) เดินใกล้กันนิดเดียว',
+            pinId: 'hotel1'
+          },
+          {
+            id: 'd2_m2',
+            time: '12:00',
+            cat: 'food',
+            mealSlot: 'lunch_buffet',
+            isBuffet: true,
+            area: 'Ikebukuro',
+            address: '1-34-5 Higashi-Ikebukuro, Toshima-ku, Tokyo 170-0013, Japan',
+            title: 'มื้อกลางวัน (บุฟเฟต์): บุฟเฟต์ปิ้งย่าง & ซูชิย่าน Ikebukuro',
+            desc: 'บุฟเฟต์มื้อกลางวันสุดคุ้ม เนื้อสไลซ์ ผักสด ซุป และเครื่องดื่ม',
+            pinId: 'rikimaru'
+          },
+          {
+            id: 'd2_2',
+            time: '15:00',
+            cat: 'shop',
+            area: 'Ikebukuro',
+            address: '2-65-18 Ikebukuro, Toshima-ku, Tokyo 171-0014, Japan',
+            title: 'แวะช้อปปิ้งที่ Nishimatsuya',
+            desc: 'เลือกซื้อเสื้อผ้ากันหนาวและของใช้จุกจิก',
+            whatToBuy: 'เสื้อกันหนาวเด็ก/ผู้ใหญ่, ถุงเท้ากันหนาว, ถุงมือ และของใช้จำเป็นในญี่ปุ่น',
+            pinId: 'nishimatsuya'
+          },
+          {
+            id: 'd2_m3',
+            time: '18:30',
+            cat: 'food',
+            mealSlot: 'dinner',
+            area: 'Ikebukuro',
+            address: '1-34-5 Higashi-Ikebukuro, Toshima-ku, Tokyo 170-0013, Japan',
+            title: 'มื้อเย็น: Yakiniku Rikimaru Ikebukuro',
+            desc: 'มื้อเย็นปิ้งย่างยากินิกุและเครื่องเคียงสไตล์ญี่ปุ่น',
+            pinId: 'rikimaru'
+          }
+        ]
+      },
+      {
+        id: 'day3',
+        title: 'Day 3 • อาทิตย์ 13 ธ.ค. 2026 — กลับตึก 2 & ไฟคริสต์มาส Roppongi Hills',
+        subtitle: 'โซน Roppongi / Tokyo Tower • ครบ 3 มื้อ (เช้า • บุฟเฟต์กลางวัน • เย็น)',
+        hotelBadge: 'กลับ ตึก 2',
+        warnBadge: 'Switch Back',
+        areaBadge: 'Roppongi',
+        tasks: [
+          {
+            id: 'd3_m1',
+            time: '08:00',
+            cat: 'food',
+            mealSlot: 'breakfast',
+            area: 'Ikebukuro',
+            address: '2-5-11 Ikebukuro, Toshima-ku, Tokyo 171-0014, Japan',
+            title: 'มื้อเช้า: มื้อเช้าก่อนย้ายกลับตึก 2',
+            desc: 'ทานมื้อเช้าอุ่น ๆ ที่โรงแรมหรือร้านเบเกอรี่ย่าน Ikebukuro',
+            pinId: 'hotel1'
+          },
+          {
+            id: 'd3_1',
+            time: '10:00',
+            cat: 'hotel',
+            area: 'Ikebukuro',
+            address: '2-51-2 Ikebukuro, Toshima-ku, Tokyo 171-0014, Japan',
+            title: 'ย้ายกลับ Toyoko Inn ตึก 2',
+            desc: 'เดินข้ามใกล้กันนิดเดียว สะดวกสำหรับพักยาวคืนที่เหลือ',
+            pinId: 'hotel2'
+          },
+          {
+            id: 'd3_m2',
+            time: '12:00',
+            cat: 'food',
+            mealSlot: 'lunch_buffet',
+            isBuffet: true,
+            area: 'Roppongi',
+            address: '6-10-1 Roppongi, Minato-ku, Tokyo 106-6108, Japan',
+            title: 'มื้อกลางวัน (บุฟเฟต์): บุฟเฟต์มื้อกลางวันย่าน Roppongi Hills',
+            desc: 'บุฟเฟต์ช่วงกลางวันก่อนเดินเล่นและรอชมไฟคริสต์มาส',
+            pinId: 'roppongi_xmas'
+          },
+          {
+            id: 'd3_2',
+            time: '17:30',
+            cat: 'spot',
+            area: 'Roppongi',
+            address: '6-10-1 Roppongi, Minato-ku, Tokyo 106-6108, Japan',
+            title: 'ชมไฟคริสต์มาส Roppongi Hills & วิว Tokyo Tower',
+            desc: 'ถ่ายรูป Keyakizaka Illumination และวิวเมืองยามค่ำคืน',
+            whatToBuy: 'ขนมคริสต์มาส & ช็อกโกแลตพรีเมียมใน Roppongi Hills',
+            pinId: 'roppongi_xmas'
+          },
+          {
+            id: 'd3_m3',
+            time: '19:30',
+            cat: 'food',
+            mealSlot: 'dinner',
+            area: 'Ikebukuro',
+            address: '1-20-9 Higashi-Ikebukuro, Toshima-ku, Tokyo 170-0013, Japan',
+            title: 'มื้อเย็น: Kura Sushi Ikebukuro Sunshine 60 Street',
+            desc: 'มื้อเย็นซูชิและของร้อนก่อนกลับเข้าที่พัก',
+            pinId: 'kura_sushi'
+          }
+        ]
+      },
+      {
+        id: 'day4',
+        title: 'Day 4 • จันทร์ 14 ธ.ค. 2026 — โซน Shibuya / ยืดหยุ่นตามอากาศ',
+        subtitle: 'โซน Shibuya • ครบ 3 มื้อ (เช้า • บุฟเฟต์กลางวัน • เย็น) ปรับได้ตามอากาศ',
+        hotelBadge: 'พัก ตึก 2',
+        areaBadge: 'Shibuya',
+        tasks: [
+          {
+            id: 'd4_m1',
+            time: '08:15',
+            cat: 'food',
+            mealSlot: 'breakfast',
+            area: 'Ikebukuro',
+            address: '2-51-2 Ikebukuro, Toshima-ku, Tokyo 171-0014, Japan',
+            title: 'มื้อเช้า: มื้อเช้าชิล ๆ รอบ Ikebukuro',
+            desc: 'ไม่รีบย้ายกระเป๋า ทานมื้อเช้าแล้วเช็กสภาพอากาศ',
+            pinId: 'hotel2'
+          },
+          {
+            id: 'd4_m2',
+            time: '12:00',
+            cat: 'food',
+            mealSlot: 'lunch_buffet',
+            isBuffet: true,
+            area: 'Shibuya',
+            address: '2-21-1 Shibuya, Shibuya-ku, Tokyo 150-8510, Japan',
+            title: 'มื้อกลางวัน (บุฟเฟต์): บุฟเฟต์มื้อกลางวันย่าน Shibuya Hikarie',
+            desc: 'บุฟเฟต์มื้อกลางวันเติมพลังเต็มที่ (หรือสลับเป็น DisneySea / สกี หากฟ้าใส)',
+            whatToBuy: 'ขนมเบเกอรี่ชั้น B2 Shibuya Hikarie และของฝากย่าน Shibuya',
+            tip: 'หากอากาศดีฟ้าใส สามารถสลับไป Tokyo DisneySea หรือ Gala Yuzawa ได้',
+            pinId: 'shibuya_hikarie'
+          },
+          {
+            id: 'd4_m3',
+            time: '18:30',
+            cat: 'food',
+            mealSlot: 'dinner',
+            area: 'Ikebukuro',
+            address: '1-29-1 Minami-Ikebukuro, Toshima-ku, Tokyo 171-0022, Japan',
+            title: 'มื้อเย็น: Hama-Sushi Ikebukuro',
+            desc: 'เลือกซูชิและเมนูอุด้ง/ซุปอุ่น ๆ คลายหนาว',
+            pinId: 'hama_sushi'
+          }
+        ]
+      },
+      {
+        id: 'day5',
+        title: 'Day 5 • อังคาร 15 ธ.ค. 2026 — สายกิน Shinjuku • บุฟเฟต์ & ราเมน',
+        subtitle: 'โซน Shinjuku • ครบ 3 มื้อ (เช้า • บุฟเฟต์กลางวัน • เย็น) คืนสุดท้ายที่ตึก 2',
+        hotelBadge: 'พัก ตึก 2',
+        areaBadge: 'Shinjuku',
+        tasks: [
+          {
+            id: 'd5_m1',
+            time: '08:00',
+            cat: 'food',
+            mealSlot: 'breakfast',
+            area: 'Ikebukuro',
+            address: '2-51-2 Ikebukuro, Toshima-ku, Tokyo 171-0014, Japan',
+            title: 'มื้อเช้า: มื้อเช้าก่อนเข้า Shinjuku',
+            desc: 'ทานมื้อเช้าเบา ๆ รองท้องสำหรับบุฟเฟต์มื้อกลางวัน',
+            pinId: 'hotel2'
+          },
+          {
+            id: 'd5_m2',
+            time: '12:00',
+            cat: 'food',
+            mealSlot: 'lunch_buffet',
+            isBuffet: true,
+            area: 'Shinjuku',
+            address: '3-32-2 Shinjuku, Shinjuku-ku, Tokyo 160-0022, Japan',
+            title: 'มื้อกลางวัน (บุฟเฟต์): บุฟเฟต์มื้อกลางวัน Shinjuku & Gyukatsu Motomura',
+            desc: 'อิ่มมื้อกลางวันจัดเต็มย่าน Shinjuku ก่อนเดินช้อปปิ้งรอบสถานี',
+            whatToBuy: 'เครื่องสำอาง/ยาที่ Matsumoto Kiyoshi Shinjuku และขนมใต้ดินห้าง Isetan / Lumine',
+            pinId: 'motomura'
+          },
+          {
+            id: 'd5_m3',
+            time: '18:30',
+            cat: 'food',
+            mealSlot: 'dinner',
+            area: 'Shinjuku',
+            address: '1-1-5 Nishi-Shinjuku, Shinjuku-ku, Tokyo 160-0023, Japan',
+            title: 'มื้อเย็น: AFURI Ramen Shinjuku Lumine',
+            desc: 'ซดน้ำซุปร้อน ๆ หอมยูซุ ก่อนเตรียมตัวเก็บกระเป๋า',
+            pinId: 'afuri'
+          }
+        ]
+      },
+      {
+        id: 'day6',
+        title: 'Day 6 • พุธ 16 ธ.ค. 2026 — ช้อปส่งท้าย & เดินทางกลับ',
+        subtitle: 'โซน Toyosu / Costco & Airport • ครบ 3 มื้อ (เช้า • บุฟเฟต์กลางวัน • เย็น)',
+        hotelBadge: 'Check-out',
+        areaBadge: 'Toyosu & Maihama',
+        tasks: [
+          {
+            id: 'd6_m1',
+            time: '07:30',
+            cat: 'food',
+            mealSlot: 'breakfast',
+            area: 'Ikebukuro',
+            address: '2-51-2 Ikebukuro, Toshima-ku, Tokyo 171-0014, Japan',
+            title: 'มื้อเช้า: มื้อเช้าวันเช็กเอาต์',
+            desc: 'ทานมื้อเช้าและตรวจเช็กสัมภาระก่อนออกจากโรงแรม',
+            pinId: 'hotel2'
+          },
+          {
+            id: 'd6_1',
+            time: '09:00',
+            cat: 'hotel',
+            area: 'Ikebukuro',
+            address: '2-51-2 Ikebukuro, Toshima-ku, Tokyo 171-0014, Japan',
+            title: 'เช็กเอาต์และตรวจเช็กสัมภาระ',
+            desc: 'ตรวจสอบพาสปอร์ต บัตร IC และของใช้ทั้งหมดให้ครบถ้วน',
+            pinId: 'hotel2'
+          },
+          {
+            id: 'd6_m2',
+            time: '12:00',
+            cat: 'food',
+            mealSlot: 'lunch_buffet',
+            isBuffet: true,
+            area: 'Toyosu & Maihama',
+            address: '2-337-1 Shinmisato, Misato, Saitama 341-0009, Japan',
+            title: 'มื้อกลางวัน (บุฟเฟต์): บุฟเฟต์มื้อกลางวันก่อนช้อปส่งท้าย',
+            desc: 'อิ่มมื้อกลางวันแบบบุฟเฟต์ก่อนเดินเลือกของฝากและขนม',
+            pinId: 'costco_tokyo'
+          },
+          {
+            id: 'd6_2',
+            time: '14:00',
+            cat: 'shop',
+            area: 'Toyosu & Maihama',
+            address: '2-337-1 Shinmisato, Misato, Saitama 341-0009, Japan',
+            title: 'แวะช้อปของฝาก / Costco & เดินทางกลับ',
+            desc: 'เลือกซื้อขนมและของฝากติดไม้ติดมือก่อนมุ่งหน้าสู่สนามบิน',
+            whatToBuy: 'ขนมแพ็กใหญ่ Costco Japan, Tokyo Banana, Royce และของฝาก Duty Free สนามบิน',
+            pinId: 'costco_tokyo'
+          }
+        ]
+      }
+    ];
+
+    // State Management (supports moving items across days, editing addresses/notes, and Firebase sync)
+    const STORAGE_KEY = 'tokyo_2026_trip_state_v10';
+    const FB_CONFIG_KEY = 'tokyo_2026_firebase_cfg_v1';
+
+    let appState = {
+      completed: {},
+      customNotes: [],
+      customTasks: {},
+      movedTasks: {},        // { [taskId]: { targetDayId, taskSnapshot } } for moving default tasks across days
+      taskEdits: {},         // { [taskId]: { title, address, note, whatToBuy, tip, lat, lng } }
+      deletedTaskIds: [],
+      customPins: [],
+      pinDayOverrides: {},   // { [pinId]: dayId }
+      optimizedDayOrders: {},
+      orderSourceByDay: {},
+      manualEditDays: {},
+      hideCompleted: false,
+      activeDayFilter: 'all',
+      activeMapFilter: 'all'
+    };
+
+    let lastAddedTaskId = null;
+    let editingTaskId = null;
+    let selectedSuggestion = null;
+
+    function updateFirebaseStatusUI(status, text) {
+      const btn = document.getElementById('firebaseToggleBtn');
+      const dot = document.getElementById('syncDot');
+      const label = document.getElementById('syncText');
+      const lastSavedEl = document.getElementById('firebaseLastSavedText');
+
+      btn.classList.toggle('connected', status === 'connected');
+      dot.classList.toggle('connected', status === 'connected');
+      dot.classList.toggle('error', status === 'error');
+      label.textContent = text;
+      if (status === 'connected' && lastSavedEl) {
+        lastSavedEl.textContent = text;
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState = {
+            ...appState,
+            ...parsed,
+            customTasks: parsed.customTasks || {},
+            movedTasks: parsed.movedTasks || {},
+            taskEdits: parsed.taskEdits || {},
+            deletedTaskIds: parsed.deletedTaskIds || [],
+            customPins: parsed.customPins || [],
+            pinDayOverrides: parsed.pinDayOverrides || {},
+            optimizedDayOrders: parsed.optimizedDayOrders || {},
+            orderSourceByDay: parsed.orderSourceByDay || {},
+            manualEditDays: parsed.manualEditDays || {}
+          };
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {}
+
+      if (window.firebaseSyncBridge && window.firebaseSyncBridge.isConnected) {
+        window.firebaseSyncBridge.pushState(appState, updateFirebaseStatusUI);
+      }
+    }
+
+    function applyRemoteFirebaseState(remoteData) {
+      appState = {
+        ...appState,
+        completed: remoteData.completed || {},
+        customNotes: remoteData.customNotes || [],
+        customTasks: remoteData.customTasks || {},
+        movedTasks: remoteData.movedTasks || {},
+        taskEdits: remoteData.taskEdits || {},
+        deletedTaskIds: remoteData.deletedTaskIds || [],
+        customPins: remoteData.customPins || [],
+        pinDayOverrides: remoteData.pinDayOverrides || {},
+        optimizedDayOrders: remoteData.optimizedDayOrders || {},
+        orderSourceByDay: remoteData.orderSourceByDay || {},
+        manualEditDays: remoteData.manualEditDays || {}
+      };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {}
+      renderMapPins(appState.activeMapFilter, true);
+      renderItinerary();
+      renderCustomNotes();
+    }
+
+    function initFirebaseFromStorage() {
+      try {
+        const rawCfg = localStorage.getItem(FB_CONFIG_KEY);
+        if (!rawCfg) return;
+        const cfg = JSON.parse(rawCfg);
+        if (cfg && cfg.databaseURL) {
+          document.getElementById('firebaseDbUrlInput').value = cfg.databaseURL;
+          document.getElementById('firebaseRoomInput').value = cfg.roomName || 'tokyo_2026_family';
+          if (window.firebaseSyncBridge) {
+            window.firebaseSyncBridge.connect(
+              cfg.databaseURL,
+              cfg.roomName || 'tokyo_2026_family',
+              applyRemoteFirebaseState,
+              updateFirebaseStatusUI
+            );
+          }
+        }
+      } catch (e) {}
+    }
+
+    window.addEventListener('firebaseBridgeReady', initFirebaseFromStorage);
+
+    document.getElementById('firebaseToggleBtn').addEventListener('click', () => {
+      document.getElementById('firebaseDrawer').classList.toggle('open');
+    });
+
+    document.getElementById('firebaseConfigForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const databaseURL = document.getElementById('firebaseDbUrlInput').value.trim();
+      const roomName = document.getElementById('firebaseRoomInput').value.trim() || 'tokyo_2026_family';
+      if (!databaseURL || !window.firebaseSyncBridge) return;
+
+      const ok = window.firebaseSyncBridge.connect(
+        databaseURL,
+        roomName,
+        applyRemoteFirebaseState,
+        updateFirebaseStatusUI
+      );
+      if (ok) {
+        localStorage.setItem(FB_CONFIG_KEY, JSON.stringify({ databaseURL, roomName }));
+        setTimeout(() => {
+          window.firebaseSyncBridge.pushState(appState, updateFirebaseStatusUI);
+        }, 400);
+      }
+    });
+
+    document.getElementById('firebaseDisconnectBtn').addEventListener('click', () => {
+      localStorage.removeItem(FB_CONFIG_KEY);
+      if (window.firebaseSyncBridge) {
+        window.firebaseSyncBridge.disconnect(updateFirebaseStatusUI);
+      }
+    });
+
+    function getAllLocations() {
+      const merged = [...defaultMapLocations, ...appState.customPins];
+      return merged.map(loc => {
+        const overrideDay = appState.pinDayOverrides[loc.id];
+        if (overrideDay) {
+          return { ...loc, group: overrideDay, day: overrideDay };
+        }
+        return loc;
+      });
+    }
+
+    function applyTaskEdits(task) {
+      const edits = appState.taskEdits[task.id];
+      if (!edits) return task;
+      return { ...task, ...edits };
+    }
+
+    function getRawCombinedDayTasks(day) {
+      // Base tasks that belong to this day and haven't been deleted or moved away
+      const baseTasks = day.tasks
+        .filter(t => !appState.deletedTaskIds.includes(t.id) && !appState.movedTasks[t.id])
+        .map(applyTaskEdits);
+
+      // Default tasks moved INTO this day from another day
+      const movedIntoThisDay = Object.values(appState.movedTasks)
+        .filter(entry => entry && entry.targetDayId === day.id && entry.taskSnapshot && !appState.deletedTaskIds.includes(entry.taskSnapshot.id))
+        .map(entry => applyTaskEdits({ ...entry.taskSnapshot, movedFromDay: entry.fromDayId }));
+
+      // Custom tasks created in (or moved to) this day
+      const addedTasks = (appState.customTasks[day.id] || [])
+        .filter(t => !appState.deletedTaskIds.includes(t.id))
+        .map(applyTaskEdits);
+
+      return [...baseTasks, ...movedIntoThisDay, ...addedTasks];
+    }
+
+    function getDayTasks(day) {
+      const combined = getRawCombinedDayTasks(day);
+      const savedOrder = appState.optimizedDayOrders[day.id];
+      if (!Array.isArray(savedOrder) || savedOrder.length === 0) {
+        return combined;
+      }
+
+      const taskById = new Map(combined.map(t => [t.id, t]));
+      const ordered = [];
+      savedOrder.forEach(id => {
+        if (taskById.has(id)) {
+          ordered.push(taskById.get(id));
+          taskById.delete(id);
+        }
+      });
+      taskById.forEach(t => ordered.push(t));
+      return ordered;
+    }
+
+    // Move ANY task (default or custom) from one day to another day
+    function moveTaskToAnotherDay(fromDayId, taskId, toDayId) {
+      if (!toDayId || fromDayId === toDayId) return;
+
+      let targetTask = null;
+      if (taskId.startsWith('custom_')) {
+        const list = appState.customTasks[fromDayId] || [];
+        const idx = list.findIndex(t => t.id === taskId);
+        if (idx !== -1) {
+          targetTask = list.splice(idx, 1)[0];
+          if (!appState.customTasks[toDayId]) appState.customTasks[toDayId] = [];
+          appState.customTasks[toDayId].push(targetTask);
+        }
+      } else {
+        // Default task: find original definition or existing moved entry
+        let origTask = null;
+        let origDayId = fromDayId;
+        for (const d of defaultItineraryDays) {
+          const found = d.tasks.find(t => t.id === taskId);
+          if (found) {
+            origTask = found;
+            origDayId = d.id;
+            break;
+          }
+        }
+        if (origTask) {
+          if (origDayId === toDayId) {
+            delete appState.movedTasks[taskId];
+          } else {
+            appState.movedTasks[taskId] = {
+              fromDayId: origDayId,
+              targetDayId: toDayId,
+              taskSnapshot: origTask
+            };
+          }
+          targetTask = origTask;
+        }
+      }
+
+      // Clean order arrays
+      if (Array.isArray(appState.optimizedDayOrders[fromDayId])) {
+        appState.optimizedDayOrders[fromDayId] = appState.optimizedDayOrders[fromDayId].filter(id => id !== taskId);
+      }
+      if (Array.isArray(appState.optimizedDayOrders[toDayId])) {
+        if (!appState.optimizedDayOrders[toDayId].includes(taskId)) {
+          appState.optimizedDayOrders[toDayId].push(taskId);
+        }
+      }
+
+      // Also update pin group on the map if it has a pin
+      if (targetTask && targetTask.pinId) {
+        const customPin = appState.customPins.find(p => p.id === targetTask.pinId);
+        if (customPin) {
+          customPin.group = toDayId;
+          customPin.day = toDayId;
+        } else {
+          appState.pinDayOverrides[targetTask.pinId] = toDayId;
+        }
+      }
+
+      lastAddedTaskId = taskId;
+      saveState();
+      renderMapPins(appState.activeMapFilter, true);
+      renderItinerary();
+
+      setTimeout(() => {
+        const movedEl = document.getElementById(`task_${taskId}`);
+        if (movedEl) movedEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 100);
+    }
+
+    // Inline Edit Address, Note, What to Buy & Tip
+    function toggleInlineEdit(taskId) {
+      editingTaskId = editingTaskId === taskId ? null : taskId;
+      renderItinerary();
+    }
+
+    async function saveInlineTaskEdit(dayId, taskId) {
+      const addrVal = document.getElementById(`edit_addr_${taskId}`).value.trim();
+      const noteVal = document.getElementById(`edit_note_${taskId}`).value.trim();
+      const buyVal = document.getElementById(`edit_buy_${taskId}`).value.trim();
+      const tipVal = document.getElementById(`edit_tip_${taskId}`).value.trim();
+
+      const day = defaultItineraryDays.find(d => d.id === dayId);
+      const currentTask = day ? getDayTasks(day).find(t => t.id === taskId) : null;
+      const cleanAddr = addrVal ? cleanAddressOnly(addrVal, currentTask && currentTask.area) : (currentTask && currentTask.address) || '';
+
+      const editPatch = {
+        address: cleanAddr,
+        note: noteVal,
+        whatToBuy: buyVal,
+        tip: tipVal
+      };
+
+      // Try geocoding updated address via Photon so map pin & proximity update too
+      if (cleanAddr && (!currentTask || cleanAddr !== currentTask.address)) {
+        try {
+          const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(cleanAddr)}&lat=35.6895&lon=139.6917&limit=1&lang=en`;
+          const res = await fetch(url);
+          if (res.ok) {
+            const gj = await res.json();
+            if (gj.features && gj.features[0] && gj.features[0].geometry) {
+              const [lng, lat] = gj.features[0].geometry.coordinates;
+              editPatch.lat = parseFloat(lat);
+              editPatch.lng = parseFloat(lng);
+              if (currentTask && currentTask.pinId) {
+                const cPin = appState.customPins.find(p => p.id === currentTask.pinId);
+                if (cPin) {
+                  cPin.lat = editPatch.lat;
+                  cPin.lng = editPatch.lng;
+                  cPin.address = cleanAddr;
+                }
+              }
+            }
+          }
+        } catch (e) {}
+      }
+
+      appState.taskEdits[taskId] = {
+        ...(appState.taskEdits[taskId] || {}),
+        ...editPatch
+      };
+
+      editingTaskId = null;
+      saveState();
+      renderMapPins(appState.activeMapFilter, true);
+      renderItinerary();
+    }
+
+    function haversineKm(a, b) {
+      const toRad = d => (d * Math.PI) / 180;
+      const R = 6371;
+      const dLat = toRad(b.lat - a.lat);
+      const dLng = toRad(b.lng - a.lng);
+      const lat1 = toRad(a.lat);
+      const lat2 = toRad(b.lat);
+      const h = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2;
+      return 2 * R * Math.asin(Math.sqrt(h));
+    }
+
+    function getTaskCoords(task) {
+      if (typeof task.lat === 'number' && typeof task.lng === 'number') {
+        return { lat: task.lat, lng: task.lng };
+      }
+      const loc = task.pinId ? getAllLocations().find(m => m.id === task.pinId) : null;
+      if (loc && typeof loc.lat === 'number' && typeof loc.lng === 'number') {
+        return { lat: loc.lat, lng: loc.lng };
+      }
+      return null;
+    }
+
+    function detectAreaFromTextOrCoords(text, coords) {
+      const s = (text || '').toLowerCase();
+      if (/shibuya|harajuku|meiji|yoyogi|omotesando|ebisu|daikanyama/.test(s)) return 'Shibuya';
+      if (/shinjuku|kabukicho|okubo|takadanobaba/.test(s)) return 'Shinjuku';
+      if (/roppongi|tokyo tower|azabudai|minato|shibakoen|odaiba/.test(s)) return 'Roppongi';
+      if (/asakusa|senso|ueno|skytree|oshiage|akihabara|taito|sumida/.test(s)) return 'Ueno & Asakusa';
+      if (/ginza|tokyo station|marunouchi|nihonbashi|tsukiji|chiyoda|chuo/.test(s)) return 'Ginza & Tokyo';
+      if (/toyosu|disney|maihama|costco|shinmisato|koto|urayasu/.test(s)) return 'Toyosu & Maihama';
+      if (/ikebukuro|sunshine|toshima/.test(s)) return 'Ikebukuro';
+
+      if (coords && typeof coords.lat === 'number' && typeof coords.lng === 'number') {
+        const hubs = [
+          { area: 'Ikebukuro', lat: 35.7295, lng: 139.7109 },
+          { area: 'Shinjuku', lat: 35.6909, lng: 139.7003 },
+          { area: 'Shibuya', lat: 35.6595, lng: 139.7004 },
+          { area: 'Roppongi', lat: 35.6604, lng: 139.7292 },
+          { area: 'Ueno & Asakusa', lat: 35.7148, lng: 139.7860 },
+          { area: 'Ginza & Tokyo', lat: 35.6750, lng: 139.7650 },
+          { area: 'Toyosu & Maihama', lat: 35.6491, lng: 139.7898 }
+        ];
+        let nearest = hubs[0];
+        let minD = Infinity;
+        hubs.forEach(h => {
+          const d = haversineKm(coords, h);
+          if (d < minD) {
+            minD = d;
+            nearest = h;
+          }
+        });
+        return nearest.area;
+      }
+
+      return 'Ikebukuro';
+    }
+
+    function aiPickClosestDay(newCoords, detectedArea) {
+      let bestDayId = 'day4';
+      let bestScore = -Infinity;
+      let bestDistKm = null;
+
+      defaultItineraryDays.forEach((day, idx) => {
+        const tasks = getRawCombinedDayTasks(day);
+        let score = 0;
+
+        let minStopKm = Infinity;
+        tasks.forEach(t => {
+          if (t.cat === 'hotel') return;
+          const c = getTaskCoords(t);
+          if (c && newCoords) {
+            const d = haversineKm(newCoords, c);
+            if (d < minStopKm) minStopKm = d;
+          }
+        });
+
+        if (minStopKm < Infinity) {
+          score += Math.max(0, 90 - minStopKm * 12);
+        }
+
+        const areaLower = (detectedArea || '').toLowerCase();
+        if (day.areaBadge && day.areaBadge.toLowerCase().includes(areaLower)) {
+          score += 35;
+        }
+        const sameAreaCount = tasks.filter(t => t.cat !== 'hotel' && (t.area || '').toLowerCase() === areaLower).length;
+        score += sameAreaCount * 15;
+
+        score -= tasks.length * 3.5;
+        if (idx >= 2 && idx <= 4) score += 4;
+
+        if (score > bestScore) {
+          bestScore = score;
+          bestDayId = day.id;
+          bestDistKm = minStopKm < Infinity ? minStopKm : null;
+        }
+      });
+
+      return { dayId: bestDayId, distKm: bestDistKm };
+    }
+
+    function computeNoBacktrackOrder(tasks, startPoint) {
+      const withCoords = [];
+      const withoutCoords = [];
+
+      tasks.forEach(t => {
+        const c = getTaskCoords(t);
+        if (c) withCoords.push({ task: t, coords: c });
+        else withoutCoords.push(t);
+      });
+
+      if (withCoords.length <= 2) {
+        return [...withCoords.map(x => x.task), ...withoutCoords];
+      }
+
+      const remaining = [...withCoords];
+      const route = [];
+      let current = startPoint || remaining[0].coords;
+
+      while (remaining.length > 0) {
+        let bestIdx = 0;
+        let bestDist = Infinity;
+        for (let i = 0; i < remaining.length; i++) {
+          const d = haversineKm(current, remaining[i].coords);
+          if (d < bestDist) {
+            bestDist = d;
+            bestIdx = i;
+          }
+        }
+        const picked = remaining.splice(bestIdx, 1)[0];
+        route.push(picked);
+        current = picked.coords;
+      }
+
+      let improved = true;
+      while (improved) {
+        improved = false;
+        for (let i = 0; i < route.length - 1; i++) {
+          for (let j = i + 1; j < route.length; j++) {
+            const prevA = i === 0 ? startPoint : route[i - 1].coords;
+            const a = route[i].coords;
+            const b = route[j].coords;
+            const nextB = j + 1 < route.length ? route[j + 1].coords : null;
+
+            const beforeDist =
+              (prevA ? haversineKm(prevA, a) : 0) +
+              (nextB ? haversineKm(b, nextB) : 0);
+            const afterDist =
+              (prevA ? haversineKm(prevA, b) : 0) +
+              (nextB ? haversineKm(a, nextB) : 0);
+
+            if (afterDist + 1e-6 < beforeDist) {
+              const reversed = route.slice(i, j + 1).reverse();
+              route.splice(i, j - i + 1, ...reversed);
+              improved = true;
+            }
+          }
+        }
+      }
+
+      return [...route.map(x => x.task), ...withoutCoords];
+    }
+
+    function toggleManualOrderMode(dayId) {
+      const currentlyOn = !!appState.manualEditDays[dayId];
+      if (!currentlyOn) {
+        const day = defaultItineraryDays.find(d => d.id === dayId);
+        if (day && !Array.isArray(appState.optimizedDayOrders[dayId])) {
+          appState.optimizedDayOrders[dayId] = getDayTasks(day).map(t => t.id);
+          appState.orderSourceByDay[dayId] = 'manual';
+        }
+        appState.manualEditDays[dayId] = true;
+      } else {
+        appState.manualEditDays[dayId] = false;
+      }
+      saveState();
+      renderItinerary();
+    }
+
+    function moveDayTask(dayId, taskId, direction) {
+      const day = defaultItineraryDays.find(d => d.id === dayId);
+      if (!day) return;
+      const list = getDayTasks(day).map(t => t.id);
+      const idx = list.indexOf(taskId);
+      if (idx === -1) return;
+      const targetIdx = idx + direction;
+      if (targetIdx < 0 || targetIdx >= list.length) return;
+
+      const temp = list[idx];
+      list[idx] = list[targetIdx];
+      list[targetIdx] = temp;
+
+      appState.optimizedDayOrders[dayId] = list;
+      appState.orderSourceByDay[dayId] = 'manual';
+      saveState();
+      renderItinerary();
+    }
+
+    function optimizeDayRoute(dayId) {
+      const day = defaultItineraryDays.find(d => d.id === dayId);
+      if (!day) return;
+      const combined = getRawCombinedDayTasks(day);
+      const hotel2 = getAllLocations().find(l => l.id === 'hotel2');
+      const startCoords = hotel2 ? { lat: hotel2.lat, lng: hotel2.lng } : { lat: 35.7327, lng: 139.7082 };
+
+      const optimized = computeNoBacktrackOrder(combined, startCoords);
+      appState.optimizedDayOrders[dayId] = optimized.map(t => t.id);
+      appState.orderSourceByDay[dayId] = 'ai';
+      saveState();
+      renderItinerary();
+    }
+
+    function revertDayRouteOrder(dayId) {
+      delete appState.optimizedDayOrders[dayId];
+      delete appState.orderSourceByDay[dayId];
+      delete appState.manualEditDays[dayId];
+      saveState();
+      renderItinerary();
+    }
+
+    function cleanAddressOnly(rawAddr, fallbackArea) {
+      let s = (rawAddr || '').replace(/[\u0E00-\u0E7F]+/g, ' ');
+      s = s.replace(/\(\s*\)/g, ' ');
+      s = s.replace(/\s*,\s*,/g, ',');
+      s = s.replace(/\s+/g, ' ').replace(/^[\s,]+|[\s,]+$/g, '').trim();
+
+      if (!s) {
+        const areaMap = {
+          Ikebukuro: 'Ikebukuro, Toshima-ku, Tokyo, Japan',
+          Shinjuku: 'Shinjuku, Shinjuku-ku, Tokyo, Japan',
+          Shibuya: 'Shibuya, Shibuya-ku, Tokyo, Japan',
+          Roppongi: 'Roppongi, Minato-ku, Tokyo, Japan',
+          'Ueno & Asakusa': 'Asakusa, Taito-ku, Tokyo, Japan',
+          'Ginza & Tokyo': 'Ginza, Chuo-ku, Tokyo, Japan',
+          'Toyosu & Maihama': 'Toyosu, Koto-ku, Tokyo, Japan'
+        };
+        return areaMap[fallbackArea] || 'Ikebukuro, Toshima-ku, Tokyo, Japan';
+      }
+
+      if (!/tokyo|japan|chiba|saitama/i.test(s)) {
+        s = `${s}, Tokyo, Japan`;
+      }
+      return s;
+    }
+
+    function getTaskAddressForMaps(task) {
+      const loc = task.pinId ? getAllLocations().find(m => m.id === task.pinId) : null;
+      return cleanAddressOnly(task.address || (loc && loc.address) || '', task.area);
+    }
+
+    function buildGoogleMapsAddressUrl(addresses) {
+      const cleanList = (addresses || []).map(a => cleanAddressOnly(a)).filter(Boolean);
+      if (!cleanList.length) return 'https://www.google.com/maps';
+      if (cleanList.length === 1) {
+        return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(cleanList[0])}`;
+      }
+      const origin = cleanAddressOnly(DEFAULT_HOTEL_ORIGIN);
+      const stops = cleanList.slice(0, 9);
+      const destination = stops[stops.length - 1];
+      const waypoints = stops.slice(0, -1);
+
+      const url = new URL('https://www.google.com/maps/dir/');
+      url.searchParams.set('api', '1');
+      url.searchParams.set('origin', origin);
+      url.searchParams.set('destination', destination);
+      if (waypoints.length > 0) {
+        url.searchParams.set('waypoints', waypoints.join('|'));
+      }
+      return url.toString();
+    }
+
+    function getDayGoogleMapsUrl(day) {
+      const addrs = getDayTasks(day).map(t => getTaskAddressForMaps(t));
+      return buildGoogleMapsAddressUrl(addrs);
+    }
+
+    function resolveLocationCoords(title, rawCoords, areaName) {
+      if (selectedSuggestion && typeof selectedSuggestion.lat === 'number' && typeof selectedSuggestion.lng === 'number') {
+        return {
+          lat: selectedSuggestion.lat,
+          lng: selectedSuggestion.lng,
+          inferred: false,
+          address: cleanAddressOnly(selectedSuggestion.address || selectedSuggestion.sub, areaName)
+        };
+      }
+
+      if (rawCoords) {
+        const text = rawCoords.trim();
+        let match = text.match(/@(-?\d+\.\d+),\s*(-?\d+\.\d+)/);
+        if (match) return { lat: parseFloat(match[1]), lng: parseFloat(match[2]), inferred: false };
+
+        match = text.match(/#map=\d+\/(-?\d+\.\d+)\/(-?\d+\.\d+)/);
+        if (match) return { lat: parseFloat(match[1]), lng: parseFloat(match[2]), inferred: false };
+
+        const mlat = text.match(/mlat=(-?\d+\.\d+)/);
+        const mlon = text.match(/mlon=(-?\d+\.\d+)/);
+        if (mlat && mlon) return { lat: parseFloat(mlat[1]), lng: parseFloat(mlon[1]), inferred: false };
+
+        match = text.match(/(-?\d+\.\d+)[,\s]+(-?\d+\.\d+)/);
+        if (match) {
+          const lat = parseFloat(match[1]);
+          const lng = parseFloat(match[2]);
+          if (lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
+            return { lat, lng, inferred: false };
+          }
+        }
+      }
+
+      const areaCoordMap = {
+        Ikebukuro: { lat: 35.7315, lng: 139.7135, address: 'Ikebukuro, Toshima-ku, Tokyo, Japan' },
+        Shinjuku: { lat: 35.6902, lng: 139.7005, address: 'Shinjuku, Shinjuku-ku, Tokyo, Japan' },
+        Shibuya: { lat: 35.6595, lng: 139.7004, address: 'Shibuya, Shibuya-ku, Tokyo, Japan' },
+        Roppongi: { lat: 35.6620, lng: 139.7305, address: 'Roppongi, Minato-ku, Tokyo, Japan' },
+        'Ueno & Asakusa': { lat: 35.7145, lng: 139.7860, address: 'Asakusa, Taito-ku, Tokyo, Japan' },
+        'Ginza & Tokyo': { lat: 35.6750, lng: 139.7650, address: 'Ginza, Chuo-ku, Tokyo, Japan' },
+        'Toyosu & Maihama': { lat: 35.6490, lng: 139.7950, address: 'Toyosu, Koto-ku, Tokyo, Japan' }
+      };
+
+      const base = areaCoordMap[areaName] || { lat: 35.7315, lng: 139.7135, address: 'Ikebukuro, Toshima-ku, Tokyo, Japan' };
+      const step = ((appState.customPins.length % 8) - 3.5) * 0.0012;
+      return { lat: base.lat + step, lng: base.lng - step, inferred: true, address: base.address };
+    }
+
+    // Live Place & Address Autocomplete (Photon OpenStreetMap API biased to Tokyo + Local Directory)
+    const titleInputEl = document.getElementById('planTitleInput');
+    const addrInputEl = document.getElementById('planAddressInput');
+    const suggestionsBoxEl = document.getElementById('placeSuggestions');
+    const addrSuggestionsBoxEl = document.getElementById('addressSuggestions');
+    const matchedPillEl = document.getElementById('matchedPlacePill');
+
+    let searchDebounceTimer = null;
+    let activeSearchController = null;
+    let currentSuggestions = [];
+    let highlightedIndex = -1;
+
+    function clearSelectedSuggestion() {
+      selectedSuggestion = null;
+      matchedPillEl.classList.remove('visible');
+    }
+
+    function applySuggestion(item, sourceField = 'title') {
+      selectedSuggestion = item;
+      const detectedArea = item.area || detectAreaFromTextOrCoords(`${item.name} ${item.address || ''}`, { lat: item.lat, lng: item.lng });
+      item.area = detectedArea;
+
+      if (sourceField === 'address') {
+        addrInputEl.value = cleanAddressOnly(item.address || item.sub, detectedArea);
+        if (!titleInputEl.value.trim()) {
+          titleInputEl.value = item.name;
+        }
+      } else {
+        titleInputEl.value = item.name;
+        addrInputEl.value = cleanAddressOnly(item.address || item.sub, detectedArea);
+      }
+
+      matchedPillEl.classList.add('visible');
+
+      if (item.cat) document.getElementById('planCatSelect').value = item.cat;
+      document.getElementById('planAreaSelect').value = detectedArea;
+      if (item.mealSlot) document.getElementById('planMealSlotSelect').value = item.mealSlot;
+      if (item.whatToBuy && !document.getElementById('planBuyInput').value.trim()) {
+        document.getElementById('planBuyInput').value = item.whatToBuy;
+      }
+
+      document.getElementById('planCoordsInput').value = `${item.lat.toFixed(5)}, ${item.lng.toFixed(5)}`;
+      const descEl = document.getElementById('planDescInput');
+      if (!descEl.value.trim() && (item.address || item.sub)) {
+        descEl.value = item.address || item.sub;
+      }
+
+      closeAllSuggestions();
+    }
+
+    function closeAllSuggestions() {
+      suggestionsBoxEl.classList.remove('open');
+      suggestionsBoxEl.innerHTML = '';
+      addrSuggestionsBoxEl.classList.remove('open');
+      addrSuggestionsBoxEl.innerHTML = '';
+      currentSuggestions = [];
+      highlightedIndex = -1;
+    }
+
+    function inferCategoryFromPhoton(osmKey, osmValue) {
+      if (osmKey === 'amenity' && ['restaurant', 'cafe', 'fast_food', 'bar', 'izakaya', 'food_court'].includes(osmValue)) return 'food';
+      if (osmKey === 'shop' || osmValue === 'mall' || osmValue === 'department_store') return 'shop';
+      if (osmKey === 'tourism' && ['hotel', 'hostel', 'guest_house'].includes(osmValue)) return 'hotel';
+      if (osmKey === 'railway' || osmValue === 'station') return 'transit';
+      if (osmValue === 'convenience') return 'konbini';
+      return 'spot';
+    }
+
+    function renderSuggestionsList(targetBox, sourceField, items, isLoading = false, queryText = '') {
+      currentSuggestions = items;
+      highlightedIndex = -1;
+
+      if (items.length === 0 && !isLoading) {
+        targetBox.innerHTML = `
+          <div class="suggestion-status">
+            ไม่พบที่อยู่ที่ตรงเป๊ะ — สามารถกด <strong>"+ เพิ่มลงแผน"</strong> เพื่อเพิ่ม "${queryText}" ได้เลย
+          </div>
+        `;
+        targetBox.classList.add('open');
+        return;
+      }
+
+      const headerHtml = `
+        <div class="suggestion-header">
+          <span>📍 เลือกสถานที่ / ที่อยู่ (AI จะจับคู่กับวันที่อยู่ใกล้กันให้อัตโนมัติ)</span>
+          <span>${isLoading ? 'กำลังค้นหา...' : `${items.length} รายการ`}</span>
+        </div>
+      `;
+
+      const rowsHtml = items.map((item, idx) => `
+        <button type="button" class="suggestion-item" data-sug-idx="${idx}">
+          <div class="suggestion-main">
+            <div class="suggestion-title">${item.name} ${item.mealSlot === 'lunch_buffet' ? '🍱' : ''}</div>
+            <div class="suggestion-sub">${item.address || item.sub || `${item.lat.toFixed(4)}, ${item.lng.toFixed(4)}`}</div>
+          </div>
+          <span class="suggestion-badge">${item.area || 'Tokyo'}</span>
+        </button>
+      `).join('');
+
+      targetBox.innerHTML = headerHtml + rowsHtml;
+      targetBox.classList.add('open');
+
+      targetBox.querySelectorAll('.suggestion-item').forEach(btn => {
+        btn.addEventListener('mousedown', (e) => {
+          e.preventDefault();
+          const idx = parseInt(btn.dataset.sugIdx, 10);
+          if (currentSuggestions[idx]) {
+            applySuggestion(currentSuggestions[idx], sourceField);
+          }
+        });
+      });
+    }
+
+    async function searchPlacesAndAddresses(query, targetBox, sourceField, inputEl) {
+      const q = query.trim();
+      if (q.length < 2) {
+        closeAllSuggestions();
+        return;
+      }
+
+      const lower = q.toLowerCase();
+      const localMatches = curatedTokyoPlaces
+        .filter(p =>
+          p.name.toLowerCase().includes(lower) ||
+          (p.address || '').toLowerCase().includes(lower) ||
+          p.sub.toLowerCase().includes(lower) ||
+          (p.area || '').toLowerCase().includes(lower)
+        )
+        .slice(0, 5)
+        .map(p => ({ ...p, source: 'preset' }));
+
+      renderSuggestionsList(targetBox, sourceField, localMatches, true, q);
+
+      if (activeSearchController) activeSearchController.abort();
+      activeSearchController = new AbortController();
+
+      try {
+        const searchQ = /tokyo|japan|chiba|saitama/i.test(q) ? q : `${q} Tokyo`;
+        const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(searchQ)}&lat=35.6895&lon=139.6917&limit=7&lang=en`;
+        const res = await fetch(url, { signal: activeSearchController.signal });
+        if (!res.ok) throw new Error('Photon search failed');
+        const geojson = await res.json();
+
+        const photonMatches = (geojson.features || []).map(feat => {
+          const props = feat.properties || {};
+          const coords = (feat.geometry && feat.geometry.coordinates) || [139.71, 35.73];
+          const lng = parseFloat(coords[0]);
+          const lat = parseFloat(coords[1]);
+          const shortName = props.name || [props.housenumber, props.street].filter(Boolean).join(' ') || q;
+          const parts = [
+            [props.housenumber, props.street].filter(Boolean).join(' '),
+            props.district || props.locality || props.suburb,
+            props.city || props.county || 'Tokyo',
+            props.postcode,
+            props.country || 'Japan'
+          ].filter(Boolean);
+          const fullAddr = cleanAddressOnly(parts.join(', '));
+          const detectedArea = detectAreaFromTextOrCoords(`${shortName} ${fullAddr}`, { lat, lng });
+
+          return {
+            name: shortName,
+            address: fullAddr,
+            sub: fullAddr,
+            lat,
+            lng,
+            cat: inferCategoryFromPhoton(props.osm_key, props.osm_value),
+            area: detectedArea,
+            source: 'photon'
+          };
+        });
+
+        const combined = [...localMatches];
+        photonMatches.forEach(pm => {
+          const dup = combined.some(c =>
+            c.name.toLowerCase() === pm.name.toLowerCase() &&
+            Math.abs(c.lat - pm.lat) < 0.002
+          );
+          if (!dup) combined.push(pm);
+        });
+
+        if (inputEl.value.trim() === q) {
+          renderSuggestionsList(targetBox, sourceField, combined.slice(0, 8), false, q);
+        }
+      } catch (err) {
+        if (err.name !== 'AbortError' && inputEl.value.trim() === q) {
+          renderSuggestionsList(targetBox, sourceField, localMatches, false, q);
+        }
+      }
+    }
+
+    function wireAutocompleteInput(inputEl, targetBox, sourceField) {
+      inputEl.addEventListener('input', () => {
+        clearSelectedSuggestion();
+        clearTimeout(searchDebounceTimer);
+        const val = inputEl.value;
+        if (val.trim().length < 2) {
+          closeAllSuggestions();
+          return;
+        }
+        searchDebounceTimer = setTimeout(() => {
+          searchPlacesAndAddresses(val, targetBox, sourceField, inputEl);
+        }, 240);
+      });
+
+      inputEl.addEventListener('keydown', (e) => {
+        if (!targetBox.classList.contains('open') || currentSuggestions.length === 0) return;
+        const items = targetBox.querySelectorAll('.suggestion-item');
+
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          highlightedIndex = (highlightedIndex + 1) % items.length;
+          items.forEach((el, i) => el.classList.toggle('active', i === highlightedIndex));
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          highlightedIndex = (highlightedIndex - 1 + items.length) % items.length;
+          items.forEach((el, i) => el.classList.toggle('active', i === highlightedIndex));
+        } else if (e.key === 'Enter' && highlightedIndex >= 0) {
+          e.preventDefault();
+          applySuggestion(currentSuggestions[highlightedIndex], sourceField);
+        } else if (e.key === 'Escape') {
+          closeAllSuggestions();
+        }
+      });
+    }
+
+    wireAutocompleteInput(titleInputEl, suggestionsBoxEl, 'title');
+    wireAutocompleteInput(addrInputEl, addrSuggestionsBoxEl, 'address');
+
+    document.addEventListener('click', (e) => {
+      if (
+        !document.getElementById('placeAutocompleteWrap').contains(e.target) &&
+        !document.getElementById('addressAutocompleteWrap').contains(e.target)
+      ) {
+        closeAllSuggestions();
+      }
+    });
+
+    // OpenStreetMap + Esri World Street Map Initialization (No API Key)
+    let map;
+    let markerLayerGroup;
+    const markerMap = {};
+
+    function initMap() {
+      if (typeof L === 'undefined') {
+        document.getElementById('tokyoMap').innerHTML =
+          '<div style="padding:24px;color:#fb7185;">ไม่สามารถโหลดไลบรารีแผนที่ Leaflet ได้ กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต</div>';
+        return;
+      }
+
+      const openStreetMap = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors'
+      });
+
+      const esriWorldStreetMap = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 19,
+        attribution: 'Tiles &copy; Esri'
+      });
+
+      map = L.map('tokyoMap', {
+        center: [35.7295, 139.7125],
+        zoom: 12,
+        layers: [esriWorldStreetMap],
+        zoomControl: true
+      });
+
+      L.control.layers(
+        {
+          'Esri World Street Map': esriWorldStreetMap,
+          'OpenStreetMap': openStreetMap
+        },
+        null,
+        { position: 'topright', collapsed: false }
+      ).addTo(map);
+
+      let esriErrors = 0;
+      esriWorldStreetMap.on('tileerror', () => {
+        esriErrors++;
+        if (esriErrors >= 3 && !map.hasLayer(openStreetMap)) {
+          map.removeLayer(esriWorldStreetMap);
+          openStreetMap.addTo(map);
+        }
+      });
+
+      markerLayerGroup = L.layerGroup().addTo(map);
+      renderMapPins(appState.activeMapFilter);
+
+      setTimeout(() => map.invalidateSize(), 100);
+      setTimeout(() => map.invalidateSize(), 500);
+      window.addEventListener('resize', () => map.invalidateSize());
+    }
+
+    function createPinIcon(loc) {
+      return L.divIcon({
+        className: '',
+        html: `<div class="custom-pin" style="width:30px;height:30px;background:${loc.color};">${loc.label}</div>`,
+        iconSize: [30, 30],
+        iconAnchor: [15, 15],
+        popupAnchor: [0, -15]
+      });
+    }
+
+    function renderMapPins(filter = 'all', skipFitBounds = false) {
+      if (!markerLayerGroup || !map) return;
+      markerLayerGroup.clearLayers();
+      Object.keys(markerMap).forEach(k => delete markerMap[k]);
+
+      const allLocs = getAllLocations();
+      const filtered = allLocs.filter(loc => {
+        if (filter === 'all') return true;
+        return loc.group === filter || loc.day === filter;
+      });
+
+      const listEl = document.getElementById('mapPinList');
+      listEl.innerHTML = '';
+
+      const bounds = [];
+
+      filtered.forEach(loc => {
+        const marker = L.marker([loc.lat, loc.lng], { icon: createPinIcon(loc) });
+        const osmUrl = `https://www.openstreetmap.org/?mlat=${loc.lat}&mlon=${loc.lng}#map=16/${loc.lat}/${loc.lng}`;
+        const gmapsPinUrl = buildGoogleMapsAddressUrl([loc.address || 'Tokyo, Japan']);
+        const reserveHtml = loc.reserveUrl
+          ? `<a class="popup-link reserve" href="${loc.reserveUrl}" target="_blank" rel="noopener">${loc.reserveLabel || 'จองออนไลน์ ↗'}</a>`
+          : '';
+
+        marker.bindPopup(`
+          <div class="popup-badge">${loc.group.toUpperCase()}</div>
+          <div class="popup-title">${loc.name}</div>
+          <div>${loc.address ? `<div style="font-size:0.75rem;color:#cbd5e1;margin-bottom:3px;">${loc.address}</div>` : ''}${loc.note || ''}</div>
+          <div class="popup-links">
+            ${reserveHtml}
+            <a class="popup-link reserve" href="${gmapsPinUrl}" target="_blank" rel="noopener">Google Maps ↗</a>
+            <a class="popup-link" href="${osmUrl}" target="_blank" rel="noopener">OSM ↗</a>
+          </div>
+        `);
+
+        marker.addTo(markerLayerGroup);
+        markerMap[loc.id] = marker;
+        bounds.push([loc.lat, loc.lng]);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pin-item';
+        btn.innerHTML = `
+          <span class="pin-dot" style="background:${loc.color};"></span>
+          <div>
+            <div class="pin-info-title">${loc.name}</div>
+            <div class="pin-info-sub">${loc.note || ''}</div>
+          </div>
+        `;
+        btn.addEventListener('click', () => {
+          focusPin(loc.id);
+        });
+        listEl.appendChild(btn);
+      });
+
+      if (!skipFitBounds && bounds.length > 0) {
+        map.invalidateSize();
+        map.fitBounds(bounds, { padding: [35, 35], maxZoom: 15 });
+      }
+    }
+
+    function focusPin(pinId, shouldScrollToMap = true) {
+      const loc = getAllLocations().find(m => m.id === pinId);
+      if (!loc || !map) return;
+
+      if (!markerMap[pinId]) {
+        appState.activeMapFilter = 'all';
+        document.querySelectorAll('.map-filter-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.mapDay === 'all');
+        });
+        renderMapPins('all', true);
+      }
+
+      if (shouldScrollToMap) {
+        document.getElementById('mapSection').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+
+      setTimeout(() => {
+        map.invalidateSize();
+        map.setView([loc.lat, loc.lng], 15, { animate: true });
+        if (markerMap[pinId]) {
+          markerMap[pinId].openPopup();
+        }
+      }, shouldScrollToMap ? 300 : 80);
+    }
+
+    function focusComposer(dayId) {
+      const select = document.getElementById('planDaySelect');
+      const input = document.getElementById('planTitleInput');
+      if (dayId) select.value = dayId;
+      document.getElementById('plannerComposer').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => input.focus(), 250);
+    }
+
+    function deleteTask(dayId, taskId, pinId) {
+      if (taskId.startsWith('custom_')) {
+        if (appState.customTasks[dayId]) {
+          appState.customTasks[dayId] = appState.customTasks[dayId].filter(t => t.id !== taskId);
+        }
+      } else {
+        if (!appState.deletedTaskIds.includes(taskId)) {
+          appState.deletedTaskIds.push(taskId);
+        }
+        delete appState.movedTasks[taskId];
+      }
+
+      if (Array.isArray(appState.optimizedDayOrders[dayId])) {
+        appState.optimizedDayOrders[dayId] = appState.optimizedDayOrders[dayId].filter(id => id !== taskId);
+      }
+
+      if (pinId && pinId.startsWith('custom_pin_')) {
+        appState.customPins = appState.customPins.filter(p => p.id !== pinId);
+        renderMapPins(appState.activeMapFilter);
+      }
+
+      delete appState.completed[taskId];
+      delete appState.taskEdits[taskId];
+      if (lastAddedTaskId === taskId) lastAddedTaskId = null;
+      if (editingTaskId === taskId) editingTaskId = null;
+      saveState();
+      renderItinerary();
+    }
+
+    // Itinerary & Progress Rendering
+    const catLabels = {
+      food: 'อาหาร',
+      spot: 'สถานที่',
+      shop: 'ช้อปปิ้ง',
+      hotel: 'โรงแรม',
+      konbini: 'Konbini',
+      transit: 'การเดินทาง'
+    };
+
+    const mealSlotLabels = {
+      breakfast: '🌅 มื้อเช้า',
+      lunch_buffet: '🍱 บุฟเฟต์มื้อกลางวัน',
+      dinner: '🌙 มื้อเย็น'
+    };
+
+    const catVisuals = {
+      food: { color: '#fb7185', icon: '🍽' },
+      spot: { color: '#818cf8', icon: '📍' },
+      shop: { color: '#fbbf24', icon: '🛍' },
+      hotel: { color: '#34d399', icon: '🏨' },
+      konbini: { color: '#fb923c', icon: '🏪' },
+      transit: { color: '#38bdf8', icon: '🚆' }
+    };
+
+    function escapeHtmlAttr(str) {
+      return (str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function renderItinerary() {
+      const root = document.getElementById('itineraryRoot');
+      root.innerHTML = '';
+
+      let totalTasks = 0;
+      let completedTasks = 0;
+      const allLocs = getAllLocations();
+
+      defaultItineraryDays.forEach(day => {
+        const dayTasks = getDayTasks(day);
+        const hasCustomOrder = Array.isArray(appState.optimizedDayOrders[day.id]) && appState.optimizedDayOrders[day.id].length > 0;
+        const orderSource = appState.orderSourceByDay[day.id] || (hasCustomOrder ? 'ai' : null);
+        const isManualEdit = !!appState.manualEditDays[day.id];
+
+        dayTasks.forEach(t => {
+          totalTasks++;
+          if (appState.completed[t.id]) completedTasks++;
+        });
+
+        let filteredByTab = dayTasks;
+        if (appState.activeDayFilter === 'buffet') {
+          filteredByTab = dayTasks.filter(t => t.mealSlot === 'lunch_buffet' || t.isBuffet);
+          if (filteredByTab.length === 0) return;
+        } else if (appState.activeDayFilter === 'buy') {
+          filteredByTab = dayTasks.filter(t => !!(t.whatToBuy && t.whatToBuy.trim()));
+          if (filteredByTab.length === 0) return;
+        } else if (appState.activeDayFilter !== 'all' && appState.activeDayFilter !== day.id) {
+          return;
+        }
+
+        const visibleTasks = filteredByTab.filter(t => !(appState.hideCompleted && appState.completed[t.id]));
+        const dayGmapsUrl = getDayGoogleMapsUrl(day);
+
+        const section = document.createElement('section');
+        section.className = 'day-section';
+        section.id = `section_${day.id}`;
+
+        const tasksHtml = visibleTasks.length > 0
+          ? visibleTasks.map(task => {
+              const isDone = !!appState.completed[task.id];
+              const isNew = task.id === lastAddedTaskId;
+              const isEditing = editingTaskId === task.id;
+              const loc = allLocs.find(m => m.id === task.pinId);
+              const mapsAddr = getTaskAddressForMaps(task);
+              const osmHref = loc
+                ? `https://www.openstreetmap.org/?mlat=${loc.lat}&mlon=${loc.lng}#map=16/${loc.lat}/${loc.lng}`
+                : `https://www.openstreetmap.org/search?query=${encodeURIComponent(mapsAddr)}`;
+              const singleGmapsHref = buildGoogleMapsAddressUrl([mapsAddr]);
+              const reserveHref = task.reserveUrl || (loc && loc.reserveUrl) || '';
+              const reserveText = task.reserveLabel || (loc && loc.reserveLabel) || 'จองออนไลน์ ↗';
+              const hasPin = !!(task.pinId && loc);
+
+              const fullIdx = dayTasks.findIndex(item => item.id === task.id);
+              const canMoveUp = fullIdx > 0;
+              const canMoveDown = fullIdx < dayTasks.length - 1;
+              const isBuffetMeal = task.mealSlot === 'lunch_buffet' || task.isBuffet;
+
+              const dayOptionsHtml = defaultItineraryDays.map(d =>
+                `<option value="${d.id}" ${d.id === day.id ? 'selected' : ''}>📅 ${d.id.toUpperCase()}</option>`
+              ).join('');
+
+              return `
+                <div class="task-item ${isDone ? 'completed' : ''} ${isNew ? 'newly-added' : ''}" id="task_${task.id}">
+                  <label class="checkbox-wrapper">
+                    <input type="checkbox" data-task-id="${task.id}" ${isDone ? 'checked' : ''} />
+                    <span class="checkmark"></span>
+                  </label>
+                  <div class="task-content">
+                    <div class="task-top-row">
+                      <div class="task-meta">
+                        ${(hasCustomOrder || isManualEdit) ? `<span class="step-order-badge ${orderSource === 'manual' ? 'manual-badge' : ''}">ลำดับ #${fullIdx + 1}</span>` : ''}
+                        <span class="time-pill">🕒 ${task.time || 'ตามสะดวก'}</span>
+                        ${task.mealSlot ? `<span class="${isBuffetMeal ? 'buffet-pill' : 'meal-pill'}">${mealSlotLabels[task.mealSlot] || task.mealSlot}</span>` : ''}
+                        <span class="cat-tag cat-${task.cat}">${catLabels[task.cat] || task.cat}</span>
+                        ${task.area ? `<span class="cost-pill">📍 ${task.area}</span>` : ''}
+                        ${task.cost ? `<span class="cost-pill">💴 ${task.cost}</span>` : ''}
+                        ${task.movedFromDay ? `<span class="custom-badge">ย้ายมาจาก ${task.movedFromDay.toUpperCase()}</span>` : ''}
+                        ${task.aiMatchedDay ? `<span class="ai-day-badge">🤖 AI จัดเข้าวันนี้${typeof task.aiDistKm === 'number' ? ` (~${task.aiDistKm.toFixed(1)} กม.)` : ''}</span>` : ''}
+                        ${task.isCustom ? `<span class="custom-badge">เพิ่มใหม่</span>` : ''}
+                      </div>
+                      <div class="task-right-controls">
+                        <select class="move-day-select" onchange="moveTaskToAnotherDay('${day.id}', '${task.id}', this.value)" title="ย้ายรายการนี้ไปวันอื่น">
+                          ${dayOptionsHtml}
+                        </select>
+                        <button type="button" class="edit-task-btn" onclick="toggleInlineEdit('${task.id}')" title="แก้ไขที่อยู่ หรือ เพิ่มโน้ต">
+                          ✏️ แก้ไขที่อยู่ / โน้ต
+                        </button>
+                        ${isManualEdit ? `
+                          <span class="move-btns-group">
+                            <button type="button" class="move-step-btn" onclick="moveDayTask('${day.id}', '${task.id}', -1)" ${!canMoveUp ? 'disabled' : ''} title="เลื่อนขึ้น">↑</button>
+                            <button type="button" class="move-step-btn" onclick="moveDayTask('${day.id}', '${task.id}', 1)" ${!canMoveDown ? 'disabled' : ''} title="เลื่อนลง">↓</button>
+                          </span>
+                        ` : ''}
+                        <button type="button" class="delete-task-btn" data-del-day="${day.id}" data-del-task="${task.id}" data-del-pin="${task.pinId || ''}" title="ลบรายการนี้">
+                          🗑️ ลบ
+                        </button>
+                      </div>
+                    </div>
+                    <div class="task-title ${hasPin ? 'clickable-place-title' : ''}" ${hasPin ? `onclick="focusPin('${task.pinId}')"` : ''}>${task.title}</div>
+                    ${mapsAddr ? `<div class="task-desc" style="font-size:0.8rem;color:#cbd5e1;margin-bottom:2px;">🏠 ${mapsAddr}</div>` : ''}
+                    ${task.desc ? `<div class="task-desc">${task.desc}</div>` : ''}
+                    ${task.note ? `<div class="task-note-box">🗒️ <strong>โน้ต:</strong> ${task.note}</div>` : ''}
+                    ${task.whatToBuy ? `<div class="task-buy-box">🛍️ <strong>สิ่งที่ควรซื้อ (What to Buy):</strong> ${task.whatToBuy}</div>` : ''}
+                    ${task.tip ? `<div class="task-tip">💡 ${task.tip}</div>` : ''}
+
+                    ${isEditing ? `
+                      <div class="inline-edit-panel">
+                        <div class="field-group full-span">
+                          <label class="field-label">🏠 แก้ไขที่อยู่สำหรับ Google Maps</label>
+                          <input type="text" class="field-control" id="edit_addr_${task.id}" value="${escapeHtmlAttr(mapsAddr)}" />
+                        </div>
+                        <div class="field-group full-span">
+                          <label class="field-label">🗒️ เพิ่ม / แก้ไขโน้ตส่วนตัว</label>
+                          <input type="text" class="field-control" id="edit_note_${task.id}" value="${escapeHtmlAttr(task.note || '')}" placeholder="พิมพ์โน้ตของคุณที่นี่..." />
+                        </div>
+                        <div class="field-group">
+                          <label class="field-label">🛍️ สิ่งที่ควรซื้อ (What to Buy)</label>
+                          <input type="text" class="field-control" id="edit_buy_${task.id}" value="${escapeHtmlAttr(task.whatToBuy || '')}" />
+                        </div>
+                        <div class="field-group">
+                          <label class="field-label">💡 ทิปส์เพิ่มเติม</label>
+                          <input type="text" class="field-control" id="edit_tip_${task.id}" value="${escapeHtmlAttr(task.tip || '')}" />
+                        </div>
+                        <div class="inline-edit-actions">
+                          <button type="button" class="btn-ghost" onclick="toggleInlineEdit('${task.id}')">ยกเลิก</button>
+                          <button type="button" class="btn-primary" onclick="saveInlineTaskEdit('${day.id}', '${task.id}')">💾 บันทึกการแก้ไข</button>
+                        </div>
+                      </div>
+                    ` : ''}
+
+                    <div class="task-links-row">
+                      ${hasPin ? `<button type="button" class="fly-pin-btn" onclick="focusPin('${task.pinId}')">📍 ดูหมุดบนแผนที่</button>` : ''}
+                      <a class="map-link" href="${singleGmapsHref}" target="_blank" rel="noopener">Google Maps ↗</a>
+                      ${reserveHref ? `<a class="reserve-link" href="${reserveHref}" target="_blank" rel="noopener">🎟️ ${reserveText}</a>` : ''}
+                      <a class="map-link" href="${osmHref}" target="_blank" rel="noopener">OpenStreetMap ↗</a>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')
+          : `<div style="text-align:center;color:var(--text-muted);font-size:0.88rem;padding:12px;">ยังไม่มีรายการแสดงในวันนี้</div>`;
+
+        let statusText = 'จัดลำดับเอง (↑/↓) หรือให้ AI จัดลำดับไม่ย้อนไปมา';
+        if (isManualEdit) {
+          statusText = 'กำลังจัดลำดับเอง กด ↑/↓ เพื่อสลับที่ • ลิงก์ Google Maps อัปเดตอัตโนมัติ';
+        } else if (orderSource === 'manual') {
+          statusText = 'ใช้ลำดับที่จัดเองแล้ว • ลิงก์ Google Maps เรียงตามลำดับที่เลือก';
+        } else if (orderSource === 'ai') {
+          statusText = 'เรียงลำดับไม่ย้อนไปมาโดย AI แล้ว • ลิงก์ Google Maps ใช้ที่อยู่จริง';
+        }
+
+        section.innerHTML = `
+          <div class="day-header">
+            <div class="day-title-group">
+              <h2>${day.title}</h2>
+              <div class="day-subtitle">${day.subtitle}</div>
+            </div>
+            <div class="day-badges">
+              <span class="badge badge-hotel">🏨 ${day.hotelBadge}</span>
+              ${day.warnBadge ? `<span class="badge badge-warn">🔄 ${day.warnBadge}</span>` : ''}
+              <span class="badge badge-area">📍 ${day.areaBadge}</span>
+              <button type="button" class="quick-day-add-btn" onclick="focusComposer('${day.id}')">+ เพิ่มในวันนี้</button>
+            </div>
+          </div>
+          <div class="day-under-bar">
+            <div class="day-under-actions">
+              <button type="button" class="manual-mode-btn ${isManualEdit ? 'active' : ''}" onclick="toggleManualOrderMode('${day.id}')" title="เปิด/ปิดปุ่มเลื่อนลำดับขึ้น-ลงด้วยตัวเอง">
+                ↕️ ${isManualEdit ? 'เสร็จสิ้นการจัดเอง' : 'จัดลำดับเอง'}
+              </button>
+              <button type="button" class="ai-order-btn ${orderSource === 'ai' ? 'active' : ''}" onclick="optimizeDayRoute('${day.id}')" title="เรียงลำดับจุดแวะไม่ให้ย้อนไปมา">
+                ✨ ${orderSource === 'ai' ? 'จัดลำดับไม่ย้อนแล้ว (AI)' : 'จัดลำดับไม่ย้อนไปมา (AI)'}
+              </button>
+              ${(hasCustomOrder || isManualEdit) ? `<button type="button" class="ai-revert-btn" onclick="revertDayRouteOrder('${day.id}')" title="กลับไปใช้ลำดับเดิม">↺ ลำดับเดิม</button>` : ''}
+              <a class="day-gmaps-link" href="${dayGmapsUrl}" target="_blank" rel="noopener" title="เปิดเส้นทางของวันนี้ใน Google Maps ด้วยที่อยู่">
+                🗺️ Google Maps (${day.id.toUpperCase()}) ↗
+              </a>
+            </div>
+            <div class="day-under-note">${statusText}</div>
+          </div>
+          <div class="timeline">
+            ${tasksHtml}
+          </div>
+        `;
+
+        root.appendChild(section);
+      });
+
+      root.querySelectorAll('input[type="checkbox"][data-task-id]').forEach(cb => {
+        cb.addEventListener('change', (e) => {
+          const id = e.target.dataset.taskId;
+          appState.completed[id] = e.target.checked;
+          saveState();
+          renderItinerary();
+        });
+      });
+
+      root.querySelectorAll('button[data-del-task]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          deleteTask(btn.dataset.delDay, btn.dataset.delTask, btn.dataset.delPin);
+        });
+      });
+
+      const pct = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+      document.getElementById('progressText').textContent = `${completedTasks} / ${totalTasks} รายการ (${pct}%)`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+    }
+
+    function renderCustomNotes() {
+      const list = document.getElementById('customNotesList');
+      list.innerHTML = '';
+      appState.customNotes.forEach((note, idx) => {
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:rgba(30,41,59,0.7);border-radius:8px;font-size:0.86rem;';
+        row.innerHTML = `
+          <span>🛍️ ${note}</span>
+          <button type="button" style="background:none;border:none;color:#fb7185;cursor:pointer;font-weight:700;" aria-label="ลบ">✕</button>
+        `;
+        row.querySelector('button').addEventListener('click', () => {
+          appState.customNotes.splice(idx, 1);
+          saveState();
+          renderCustomNotes();
+        });
+        list.appendChild(row);
+      });
+    }
+
+    // Toggle Advanced Drawer in Composer
+    document.getElementById('toggleAdvancedBtn').addEventListener('click', () => {
+      document.getElementById('advancedDrawer').classList.toggle('open');
+    });
+
+    // Submit Easy + Complex Add Form (Smart Proximity AI + Auto-Route Order + Firebase Sync)
+    document.getElementById('addPlanForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const rawDayChoice = document.getElementById('planDaySelect').value;
+      const rawAreaChoice = document.getElementById('planAreaSelect').value;
+      const cat = document.getElementById('planCatSelect').value;
+      const title = document.getElementById('planTitleInput').value.trim();
+      if (!title) return;
+
+      const addressInput = document.getElementById('planAddressInput').value.trim();
+      const noteInput = document.getElementById('planNoteInput').value.trim();
+      const buyInput = document.getElementById('planBuyInput').value.trim();
+      const coordsRaw = document.getElementById('planCoordsInput').value.trim();
+
+      const preArea = rawAreaChoice === 'auto'
+        ? detectAreaFromTextOrCoords(`${title} ${addressInput}`, selectedSuggestion)
+        : rawAreaChoice;
+
+      const resolved = resolveLocationCoords(title, coordsRaw, preArea);
+      const finalArea = rawAreaChoice === 'auto'
+        ? detectAreaFromTextOrCoords(`${title} ${addressInput} ${resolved.address || ''}`, resolved)
+        : rawAreaChoice;
+
+      const aiMatchedDay = rawDayChoice === 'auto';
+      const aiPick = aiMatchedDay ? aiPickClosestDay(resolved, finalArea) : { dayId: rawDayChoice, distKm: null };
+      const dayId = aiPick.dayId;
+
+      let mealSlot = document.getElementById('planMealSlotSelect').value;
+      if (!mealSlot && /buffet|บุฟเฟต์/i.test(title)) {
+        mealSlot = 'lunch_buffet';
+      }
+      const isBuffet = mealSlot === 'lunch_buffet' || /buffet|บุฟเฟต์/i.test(title);
+
+      const time = document.getElementById('planTimeInput').value.trim() || (isBuffet ? '12:00 (บุฟเฟต์)' : 'ตามสะดวก');
+      const cost = document.getElementById('planCostInput').value.trim();
+      const reserveUrl = document.getElementById('planReserveInput').value.trim();
+      const descInput = document.getElementById('planDescInput').value.trim();
+      const tip = document.getElementById('planTipInput').value.trim();
+
+      const taskId = 'custom_' + Date.now();
+      const pinId = 'custom_pin_' + Date.now();
+      const vis = catVisuals[cat] || { color: '#38bdf8', icon: '★' };
+      const finalAddress = cleanAddressOnly(addressInput || resolved.address, finalArea);
+
+      const desc = descInput || `โซน ${finalArea} • ${aiMatchedDay ? `AI จับคู่เข้า ${dayId.toUpperCase()} เพราะอยู่ใกล้จุดอื่นในวันนั้น` : 'คลิกเพื่อดูหมุดบนแผนที่'}`;
+
+      appState.customPins.push({
+        id: pinId,
+        name: title,
+        address: finalAddress,
+        group: dayId,
+        day: dayId,
+        color: vis.color,
+        label: vis.icon,
+        lat: resolved.lat,
+        lng: resolved.lng,
+        note: `${finalArea} • ${time}`,
+        reserveUrl: reserveUrl || undefined,
+        reserveLabel: reserveUrl ? 'จองออนไลน์ ↗' : undefined
+      });
+
+      if (!appState.customTasks[dayId]) {
+        appState.customTasks[dayId] = [];
+      }
+
+      appState.customTasks[dayId].push({
+        id: taskId,
+        time,
+        cat,
+        mealSlot: mealSlot || undefined,
+        isBuffet,
+        area: finalArea,
+        address: finalAddress,
+        lat: resolved.lat,
+        lng: resolved.lng,
+        title,
+        desc,
+        note: noteInput || undefined,
+        whatToBuy: buyInput || undefined,
+        tip,
+        cost,
+        reserveUrl,
+        pinId,
+        aiMatchedDay,
+        aiDistKm: aiPick.distKm,
+        isCustom: true
+      });
+
+      optimizeDayRoute(dayId);
+
+      lastAddedTaskId = taskId;
+      clearSelectedSuggestion();
+      closeAllSuggestions();
+      saveState();
+
+      document.getElementById('planTitleInput').value = '';
+      document.getElementById('planMealSlotSelect').value = '';
+      document.getElementById('planAddressInput').value = '';
+      document.getElementById('planNoteInput').value = '';
+      document.getElementById('planBuyInput').value = '';
+      document.getElementById('planTimeInput').value = '';
+      document.getElementById('planCostInput').value = '';
+      document.getElementById('planReserveInput').value = '';
+      document.getElementById('planCoordsInput').value = '';
+      document.getElementById('planDescInput').value = '';
+      document.getElementById('planTipInput').value = '';
+
+      renderMapPins(appState.activeMapFilter, true);
+      if (map && markerMap[pinId]) {
+        map.setView([resolved.lat, resolved.lng], 14);
+        markerMap[pinId].openPopup();
+      }
+      renderItinerary();
+
+      setTimeout(() => {
+        const addedEl = document.getElementById(`task_${taskId}`);
+        if (addedEl) {
+          addedEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }, 120);
+    });
+
+    // Event Listeners
+    document.getElementById('mapFilterControls').addEventListener('click', (e) => {
+      const btn = e.target.closest('.map-filter-btn');
+      if (!btn) return;
+      document.querySelectorAll('.map-filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      appState.activeMapFilter = btn.dataset.mapDay;
+      renderMapPins(appState.activeMapFilter);
+    });
+
+    document.getElementById('filterTabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.tab-btn');
+      if (!btn) return;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      appState.activeDayFilter = btn.dataset.filter;
+      renderItinerary();
+    });
+
+    document.getElementById('hideCompletedBtn').addEventListener('click', (e) => {
+      appState.hideCompleted = !appState.hideCompleted;
+      e.target.textContent = appState.hideCompleted ? '👁️ แสดงที่ติ๊กแล้ว' : '👁️ ซ่อนที่ติ๊กแล้ว';
+      saveState();
+      renderItinerary();
+    });
+
+    document.getElementById('resetCheckedBtn').addEventListener('click', () => {
+      appState.completed = {};
+      saveState();
+      renderItinerary();
+    });
+
+    document.getElementById('restoreDefaultBtn').addEventListener('click', () => {
+      appState.deletedTaskIds = [];
+      appState.customTasks = {};
+      appState.movedTasks = {};
+      appState.taskEdits = {};
+      appState.customPins = [];
+      appState.pinDayOverrides = {};
+      appState.optimizedDayOrders = {};
+      appState.orderSourceByDay = {};
+      appState.manualEditDays = {};
+      appState.completed = {};
+      appState.activeDayFilter = 'all';
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.filter === 'all'));
+      lastAddedTaskId = null;
+      editingTaskId = null;
+      clearSelectedSuggestion();
+      saveState();
+      renderMapPins(appState.activeMapFilter);
+      renderItinerary();
+    });
+
+    document.getElementById('customNoteForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('customNoteInput');
+      const val = input.value.trim();
+      if (!val) return;
+      appState.customNotes.push(val);
+      input.value = '';
+      saveState();
+      renderCustomNotes();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      initMap();
+      renderItinerary();
+      renderCustomNotes();
+      if (window.firebaseSyncBridge) {
+        initFirebaseFromStorage();
+      }
+    });
+  </script>
+</body>
+</html>
